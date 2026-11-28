@@ -17,6 +17,7 @@ import { alpha, onTheme, reducedMotion, tok } from './theme';
 import { CellPainter, drawBoardLines, drawStarPoints } from './thumb';
 import * as sfx from './sfx';
 import { paintBoard } from './surface';
+import { burst } from './celebrate';
 
 const STORE = 'life-tree:puzzles:v1';
 const DIFF_COLOUR: Record<Difficulty, string> = { easy: 'var(--data-pine)', medium: 'var(--data-ochre)', hard: 'var(--data-shu)' };
@@ -202,6 +203,8 @@ export function createPuzzlesView(root: HTMLElement) {
       renderList();
       celebrate = performance.now();
       sfx.chime(first ? 5 : 3);
+      const r = canvas.getBoundingClientRect();
+      burst(first ? 90 : 40, { x: r.left + r.width / 2, y: r.top + r.height / 3 });
     } else if (cells.size) sfx.thud();
     const next = v.ok ? PUZZLES.find((p) => !saved.solved.includes(p.id)) : undefined;
     if (v.ok && isDaily(puzzle)) {

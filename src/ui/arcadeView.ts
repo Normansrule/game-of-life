@@ -248,6 +248,8 @@ export function createArcade(onRecord: () => void) {
         h('button.big', { onclick: () => { void navigator.clipboard?.writeText(line).then(() => toast('Result copied'), () => toast(line)); } }, icon('link'), 'Copy result'),
         h('button.big', { onclick: () => intro() }, 'Done'))));
     (el.querySelector('button.primary') as HTMLElement | null)?.focus({ preventScroll: true });
+    const top = el.getBoundingClientRect().top + window.scrollY - 64;
+    window.scrollTo({ top, behavior: reducedMotion() ? 'auto' : 'smooth' });
     for (const b of freshBadges()) setTimeout(() => badgeToast(b), 900);
   }
 

@@ -140,7 +140,10 @@ function cellQuestion(r: Rand, t: number): Question | null {
     if (n === 2 || n === 3 || (t < 2 && n > 0)) pts.push([x, y]);
   }
   if (!pts.length) return null;
-  const mark = pick(r, pts);
+  // Half the time ask about a point that will hold a stone, half the time one that won't, when both kinds exist.
+  const holds = (p: Cell) => { const n = neighbours(start, p); return n === 3 || (s.has(k(...p)) && n === 2); };
+  const yes = pts.filter(holds), no = pts.filter((p) => !holds(p));
+  const mark = pick(r, yes.length && no.length ? (r() < 0.5 ? yes : no) : pts);
   const n = neighbours(start, mark);
   const alive = s.has(k(...mark));
   const lives = n === 3 || (alive && n === 2);
@@ -161,10 +164,9 @@ function countQuestion(r: Rand, t: number): Question | null {
   const right = evolveSparse(start, 1);
   if (!inBox(right, side, side)) return null;
   const n = right.length;
-  const near = shuffle(r, [n - 2, n - 1, n + 1, n + 2, n + 3, start.length].filter((v) => v >= 0 && v !== n));
-  const opts = [...new Set(near)].slice(0, 3);
-  if (opts.length < 3) return null;
-  const options = [n, ...opts].sort((a, b) => a - b);
+  // Four numbers in a row with the answer at a random place among them, so its position gives nothing away.
+  const below = Math.min(n, Math.floor(r() * 4));
+  const options = [0, 1, 2, 3].map((i) => n - below + i);
   return {
     kind: 'count', prompt: 'How many stones next generation?', board: start, w: side, h: side,
     options: options.map((v) => ({ label: String(v) })), answer: options.indexOf(n),
@@ -230,7 +232,7 @@ function kindsFor(t: number): [QKind, number][] {
 
 /** The question for round `round` of the run started with `seed`. Always the same for the same pair. */
 export function makeQuestion(seed: number, round: number): Question {
-  const r = mulberry32((seed * 2654435761 + round * 40503 + 17) >>> 0);
+  const r = mulberry32((Math.imul(seed >>> 0, 2654435761) ^ Math.imul(round + 1, 40503) ^ 0x9e3779b9) >>> 0);
   const t = tier(round);
   const kinds = kindsFor(t);
   const total = kinds.reduce((s, [, w]) => s + w, 0);

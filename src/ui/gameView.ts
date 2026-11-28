@@ -276,7 +276,7 @@ export function createGameView(root: HTMLElement) {
       winCard({
         kind,
         title: kind === 'campaign' ? 'Life, understood' : kind === 'chapter' ? c.title : c.levels[lvl].title,
-        message: kind === 'campaign' ? `All nine ideas, from one rule to the edge of chaos: ${totalStars()} of ${maxStars} stars.` : kind === 'chapter' ? `${c.application.title}: the same idea is at work outside the board. ${message}` : message,
+        message: kind === 'campaign' ? `All nine ideas, from one rule to the edge of chaos: ${totalStars()} of ${maxStars} stars.` : kind === 'chapter' ? `Every level won. The same idea is at work outside the board too: ${c.application.title.charAt(0).toLowerCase()}${c.application.title.slice(1)}.` : message,
         stars: kind === 'level' ? stars : chapterStars(c.levels.map((_, i) => score(c, i))),
         badges,
         actions,

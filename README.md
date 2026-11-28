@@ -21,7 +21,9 @@ In 1970 John Conway and his students worked out the Game of Life by hand, with s
 
 **[Play](#play-learn-it-by-playing)** turns all of that into a game. Nine chapters each teach one idea by making you use it: predict the next generation, repair a still life, race a spaceship against the speed of light, aim gliders so their collision computes something, build a ship out of nothing but gliders. Finishing a chapter unlocks where that idea is used outside the board, from clocks and computer logic to CT scans and epidemics.
 
-New in 9.1, **[Synthesis](#synthesis)** shows how to build things in Life by crashing gliders together. The engine tried every way two gliders can meet, and every way to fire a third or fourth at what they leave, and turned the cheapest results into a recipe book you can watch.
+New in 10.0, Play becomes a full game: an **[arcade](#the-arcade)** that races you against the clock with a streak multiplier and a daily run, win cards whose stars pop in while stones burst across the page, and 22 badges to collect. Every board in the app is now drawn on procedural kaya wood with lit, shaded stones, and **Go to anything** (Ctrl K, ⌘K or `/`) searches every view, chapter, recipe, pattern and section of the maths.
+
+In 9.1, **[Synthesis](#synthesis)** showed how to build things in Life by crashing gliders together: a recipe book of the cheapest ways to make each object, worked out by the engine.
 
 It's a static site written in TypeScript and built with Vite. Everything runs in your browser: there's no server and no account. It also installs as an offline app, and there's a desktop app built from the same code.
 
@@ -62,7 +64,28 @@ Most explanations of Life tell you the rule and then show you gliders. The game 
 | --- | --- | --- |
 | ![Placing a glider so it reaches the flag before the deadline](docs/media/play-race.gif) | ![Choosing the lane and timing of two colliding gliders until they leave a single block](docs/media/play-logic.gif) | ![A head-on shot misses, then a glider fired at right angles builds a beehive](docs/media/play-build.gif) |
 
-Each level earns up to three stars (fewer for extra tries or a hint), chapters unlock in order, and progress is saved in your browser. Every level is proved solvable by the test suite, and the ash chapter's "measured" answers come from real soups on a torus run by the same engine. Link straight to a chapter with `#play/<chapter>`, such as `#play/logic`.
+Each level earns up to three stars (fewer for extra tries or a hint), chapters unlock in order, and progress is saved in your browser. Winning brings up a card whose stars pop in one at a time while black, white and gold stones burst out and tumble down the page; a chapter or the whole campaign gets a fanfare. Every level is proved solvable by the test suite, and the ash chapter's "measured" answers come from real soups on a torus run by the same engine. Link straight to a chapter with `#play/<chapter>`, such as `#play/logic`.
+
+| Winning a level | The chapter trail |
+| --- | --- |
+| ![Placing three stones, checking, and the win card with its stars and new badges as stones burst across the page](docs/media/play-win.gif) | ![The chapter path as a trail of stones, filled in up to the chapter being played](docs/screenshots/trail.png) |
+
+### The arcade
+
+![An arcade run: picking the next generation, deciding whether a stone is born, counting, the multiplier climbing, and the end screen](docs/media/arcade.gif)
+
+The arcade asks quick questions about the rule against the clock. Pick which of four boards comes next, say whether the ringed stone survives or is born, count the stones in the next generation, or call where a pattern ends up: dies out, settles, keeps blinking or flies away.
+
+- **Checked by the rule.** Questions are generated from a seed and every answer is worked out by running the engine. The wrong boards are the mistakes people really make: forgetting that stones die, forgetting births, running two generations, or one stone out.
+- **Streaks and speed.** Every three right in a row raises a multiplier, up to ×5, and quicker answers score more. The clock shortens and the boards grow as the run goes on. Three misses end it.
+- **See the answer.** After a fate question the board plays out, so you watch the pattern die, settle or fly away.
+- **Today's run** asks everyone the same questions that day, and **Copy result** gives a line of black and white stones for right and wrong. Keys 1 to 4 answer. `#play/arcade` opens it.
+
+### Badges
+
+22 badges come from the scores the game already keeps: one for each chapter, a first win, a clean three-star solve, a chapter without hints, star totals, arcade scores, streaks and questions answered. New ones appear on the win card or as a toast, and the **Badges** shelf (`#play/badges`) shows them all.
+
+![The badge shelf: earned badges as black, white and gold stones, the rest waiting](docs/screenshots/badges.png)
 
 ## A tour in motion
 
@@ -77,6 +100,8 @@ Every view in the app, recorded from the running site.
 | ![Watching the recipe book build a ship from three gliders](docs/media/synth.gif) | ![Basins of attraction on a small torus](docs/media/basins.gif) | ![Eighteen rules running and being classified live](docs/media/atlas.gif) |
 | **Evolution** | **Puzzles** | **Duel** |
 | ![A genetic algorithm evolving a density classifier](docs/media/evolve.gif) | ![Solving a puzzle on a small Go board](docs/media/puzzles.gif) | ![A game of Immigration against the computer](docs/media/duel.gif) |
+| **Go to anything** | **Arcade** | **Winning a level** |
+| ![The launcher showing every view as a card, then a search for glider gun](docs/media/palette.gif) | ![An arcade run](docs/media/arcade.gif) | ![The win card](docs/media/play-win.gif) |
 | **The math** | **Play** | **Lenia** |
 | ![Scrolling the math page with live charts](docs/media/math.gif) | ![Playing the game](docs/media/play.gif) | ![Two Orbium creatures gliding](docs/media/lenia.gif) |
 | **Heart rhythm** | **Wind tunnel** | **Phantom traffic jams** |
@@ -84,7 +109,9 @@ Every view in the app, recorded from the running site.
 
 ## Key features
 
-- **A game that teaches the maths.** Nine chapters, 25 levels, each idea learned by using it and each one tied to where it matters outside the board. [See how it works](#play-learn-it-by-playing).
+- **A game that teaches the maths.** Nine chapters, 25 levels, each idea learned by using it and each one tied to where it matters outside the board, plus an arcade against the clock and 22 badges. [See how it works](#play-learn-it-by-playing).
+- **Wood and stone.** Every board is drawn on procedural kaya, straight-grained with fine rings and lit from the top left (a lamp pool in Lamplight), and every stone is lit, with a soft shadow, a glint and, on clamshell, faint growth lines.
+- **Go to anything.** Ctrl K (⌘K on a Mac), `/` or the Search button opens one box for every view, chapter, recipe, pattern and section of the maths. With nothing typed it's a launcher of every view. `?` lists every keyboard shortcut.
 - **A story you scroll.** The website opens on a Go board in 3D. As you scroll, five stones drop onto it, the rule runs generation by generation, and then every generation is stacked into a tower you see from the side. Scroll back and it runs backwards.
 - **A real board.** The simulator draws the grid as a Go board. Cells sit on the intersections as slate and clamshell stones, and each generation's births alternate black and white like turns, so you can see how old a pattern is. Copy a link and whoever opens it gets your board, or turn on sound and hear the newborn stones. Zoom out and the stones become flat cells, which keeps a 1,024 × 1,024 board fast. It renders with WebGL2 (Web Graphics Library 2) and falls back to a plain canvas.
 - **Field guide.** A card for each of the 27 classic patterns, moving on its own small board, with facts the engine measures by running it: period, speed and heat, rotor and stator, and how long each methuselah takes to settle and what it leaves.
@@ -134,7 +161,7 @@ flowchart LR
 <!-- progress:start -->
 ![Progress by area](docs/media/progress.svg)
 
-**44 of 50 roadmap items done (88%).** Generated from the checklist below by `npm run progress`.
+**46 of 52 roadmap items done (88%).** Generated from the checklist below by `npm run progress`.
 
 | Area | Progress | Done | Up next |
 | --- | --- | --- | --- |
@@ -142,8 +169,8 @@ flowchart LR
 | Trees and time | ▰▰▰▰▰▰▰▰▰▱ 86% | 6 / 7 | Hashlife in a Web Worker for huge patterns |
 | Math | ▰▰▰▰▰▰▰▰▰▰ 100% | 9 / 9 | all done |
 | Applications | ▰▰▰▰▰▰▰▰▱▱ 75% | 3 / 4 | Neural cellular automata that regrow an image |
-| Games and labs | ▰▰▰▰▰▰▰▰▰▰ 100% | 5 / 5 | all done |
-| Apps and publishing | ▰▰▰▰▰▰▰▰▱▱ 82% | 14 / 17 | Intel Mac build; Code-signed installers |
+| Games and labs | ▰▰▰▰▰▰▰▰▰▰ 100% | 6 / 6 | all done |
+| Apps and publishing | ▰▰▰▰▰▰▰▰▱▱ 83% | 15 / 18 | Intel Mac build; Code-signed installers |
 <!-- progress:end -->
 
 ### Releases
@@ -171,6 +198,7 @@ timeline
   v8.9 : Save any tree as an SVG file
   v9.0 : Play, a game that teaches the maths
   v9.1 : Synthesis, building with gliders
+  v10.0 : Arcade, badges, wood and lit stones, go to anything
 ```
 
 Full details in [CHANGELOG.md](CHANGELOG.md).
@@ -222,6 +250,7 @@ Tick a box here and run `npm run progress` to redraw the bars above. CI fails if
 - [x] Ten puzzles checked by the engine
 - [x] A daily puzzle
 - [x] Play: nine chapters that teach the maths and where it's used
+- [x] Arcade against the clock, win celebrations and badges
 
 #### Apps and publishing
 - [x] Public GitHub repo with CI
@@ -238,6 +267,7 @@ Tick a box here and run `npm run progress` to redraw the bars above. CI fails if
 - [x] Spacetime drawn in lit Go stones; Duel against a friend on the same device
 - [x] Links that open a board with your pattern on it, and sound for the board
 - [x] Stone sound effects on every board, a paper-grain surface and device mockups in the README
+- [x] Wood-grain boards and lit stones everywhere, a search for everything and a shorter top bar
 - [ ] Intel Mac build
 - [ ] Code-signed installers
 - [ ] Automatic updates in the desktop app
@@ -403,9 +433,13 @@ npm run dev        # then open the http://localhost:5173 address it prints
 | `npm run preview` | Serves the production build locally (installable, works offline) |
 | `npm run progress` | Redraws the progress tracker from the roadmap checklist |
 
-The site opens on the home page, and the top bar lists all fifteen views. Your choice of colour mode is saved in the browser. The installed app and the desktop app skip the home page and open straight on the board.
+The site opens on the home page. The top bar shows the seven most used views, and **More** opens a launcher with all fifteen; the one you're on always shows as a tab. Your choice of colour mode is saved in the browser. The installed app and the desktop app skip the home page and open straight on the board.
 
-### Keyboard shortcuts (board)
+### Keyboard shortcuts
+
+Anywhere in the app, Ctrl K, ⌘K or `/` opens Go to anything, and `?` shows every shortcut. In the arcade, 1 to 4 answer and Enter goes on.
+
+On the board:
 
 | Key | Action |
 | --- | --- |
@@ -522,6 +556,8 @@ src/
     predecessors.ts  backtracking parent search and the 3×3 preimage census
     synthesis.ts   glider synthesis: aiming gliders, every two-glider crash, and the recipe book
     game.ts        the game: chapters, levels and the checks that judge every answer
+    arcade.ts      the arcade: seeded questions answered by the engine, scoring and streaks
+    badges.ts      badges worked out from the game's scores and the arcade's records
     models/        sandpile, FHP gas, Wa-Tor, excitable medium, snowflakes, Lenia, Schelling, hodgepodge, traffic
   render/
     renderer.ts    the Go board shader (WebGL2) and its Canvas 2D fallback
@@ -536,6 +572,10 @@ src/
     gameView.ts    Play: the chapter path, the idea, the levels and the unlocked applications
     synthView.ts   Synthesis: the recipe book, the lab and the crash chart
     gameBoard.ts   the game's Go board: stones, target rings, start and flag zones, and the run loop
+    arcadeView.ts  the arcade: the clock, the questions, the streak and the end screen
+    celebrate.ts   the burst of tumbling stones, the win card and badge toasts
+    palette.ts     Go to anything, the launcher and the keyboard-shortcuts sheet
+    surface.ts     procedural kaya wood and lit stone sprites for every 2D board
     theme.ts       colour modes, and design tokens for canvas code
     icons.ts       the icon set (inline SVG on a 24-unit grid)
     svgExport.ts   Svg2D, a stand-in canvas context that writes SVG, so every tree saves as a vector file
@@ -567,6 +607,10 @@ The design is called **Common Room**, after the Cambridge maths common room wher
 **Motion.** Things that land use a spring. Moving between views cross-fades the page and lifts the new one a few pixels, where the browser supports view transitions. Placed stones, the star point under the tabs, the switches and the toasts all settle with a small overshoot, like a stone clicking onto the board. State changes use one strong ease-out and stay under 300 ms. Presses scale to 97%. Hover effects only apply to a mouse or trackpad. With reduced motion turned on, overshoot, movement and loops are switched off and fades remain: the home page camera holds one still view per chapter and stones appear without falling.
 
 **Sound.** Every sound is made in the browser with the Web Audio API, so there are no audio files to download or license. A stone landing is a very short filtered-noise click on top of a ringing knock (two quickly fading tones, the wood) and a soft low thump (the board's body), and each one varies a little in pitch and weight, as real stones do. Taking a stone off is a softer, higher tick, the computer's stones in Duel land a little more lightly than yours, and a dragged line of stones clicks no faster than a hand could place them. Sound effects are off until you turn them on, and the setting is remembered.
+
+**Wood and stone.** Flat boards are painted from one seamless tile of procedural kaya: straight grain that wanders a little, fine rings, a few darker late-wood streaks, then a soft light from the top left (in Lamplight, a warm pool falling off to the corners) and a thin bevel. Stones are drawn once per colour and size into small offscreen canvases (a radial shading from the rim, a specular glint and, on clamshell, faint growth lines) with their contact shadows drawn first, so no shadow falls on a neighbour. A board of thousands of stones is then one image per stone. The SVG exporter keeps flat shapes, so saved trees stay small.
+
+**Celebrations.** A win throws a burst of stones that tumble like coins as they fall, drawn on a canvas in the browser's top layer so they fly over the win card. The stars pop in one at a time with a rising bell each, and a chapter or a whole campaign gets a fanfare. With reduced motion there is no burst and the stars simply appear.
 
 **Surface.** A faint paper grain sits behind every page, dark grain in Daylight and pale in Lamplight, so large plain areas read as a surface rather than a flat fill. It sits underneath the content, so boards, charts and text stay crisp.
 
