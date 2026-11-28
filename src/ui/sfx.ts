@@ -120,3 +120,44 @@ export function thud() {
   ring(c, t, 220, 0.12, 0.12, 'triangle');
   ring(c, t + 0.11, 174.6, 0.12, 0.18, 'triangle');
 }
+
+/** One star popping in: a bright bell, a step higher for each star. */
+export function star(i: number) {
+  const c = ready();
+  if (!c) return;
+  const t = c.currentTime + 0.01;
+  const f = 659.25 * Math.pow(2, [0, 4, 7, 12][Math.min(3, i)] / 12);
+  ring(c, t, f, 0.13, 0.32, 'triangle');
+  ring(c, t, f * 2.01, 0.05, 0.16);
+  click(c, t, 5200, 0.12, 0.01);
+}
+
+/** A chapter or a whole campaign finished: a rising arpeggio that lands on a chord. */
+export function fanfare() {
+  const c = ready();
+  if (!c) return;
+  const t0 = c.currentTime + 0.02;
+  const notes = [0, 4, 7, 12, 7, 12, 16];
+  notes.forEach((n, i) => ring(c, t0 + i * 0.075, 392 * Math.pow(2, n / 12), 0.1, 0.18, 'triangle'));
+  const tc = t0 + notes.length * 0.075 + 0.04;
+  for (const n of [12, 16, 19, 24]) ring(c, tc, 392 * Math.pow(2, n / 12), 0.07, 0.7, 'triangle');
+}
+
+/** The clock running low: a dry wooden tick. */
+export function tick() {
+  const c = ready();
+  if (!c) return;
+  const t = c.currentTime + 0.005;
+  click(c, t, 2400, 0.16, 0.01);
+  ring(c, t, 880, 0.05, 0.015);
+}
+
+/** A right answer in the arcade: two quick notes, higher as the streak grows. */
+export function correct(streak: number) {
+  const c = ready();
+  if (!c) return;
+  const t = c.currentTime + 0.01;
+  const base = 523.25 * Math.pow(2, Math.min(12, streak) / 12);
+  ring(c, t, base, 0.1, 0.12, 'triangle');
+  ring(c, t + 0.07, base * 1.5, 0.1, 0.2, 'triangle');
+}
