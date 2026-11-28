@@ -10,6 +10,7 @@ import { fitCanvas } from './dom';
 import { alpha, tok } from './theme';
 import { CellPainter, drawBoardLines, drawStarPoints } from './thumb';
 import * as sfx from './sfx';
+import { paintBoard } from './surface';
 
 export interface Zone { x0: number; y0: number; x1: number; y1: number; tone: 'start' | 'flag' }
 
@@ -177,8 +178,7 @@ export class GameBoard {
     const { s, ox, oy } = this.geometry(W, H);
     const { w, h } = this.o;
     ctx.clearRect(0, 0, W, H);
-    ctx.fillStyle = tok('--board');
-    ctx.fillRect(ox, oy, w * s, h * s);
+    paintBoard(ctx, ox, oy, w * s, h * s);
     for (const z of this.zones) {
       ctx.fillStyle = z.tone === 'flag' ? alpha('--data-pine', 0.22) : alpha('--shell', 0.32);
       ctx.fillRect(ox + z.x0 * s, oy + z.y0 * s, (z.x1 - z.x0 + 1) * s, (z.y1 - z.y0 + 1) * s);

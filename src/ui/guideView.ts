@@ -17,6 +17,7 @@ import type { GuideMessage } from './guideWorker';
 import { icon } from './icons';
 import { alpha, onTheme, reducedMotion, tok } from './theme';
 import { CellPainter, drawBoardLines } from './thumb';
+import { paintBoard } from './surface';
 
 const STORE = 'life-tree:guide:v1';
 
@@ -294,8 +295,7 @@ export function createGuideView(root: HTMLElement) {
     if (c.canvas.width !== Math.round(W * dpr)) { c.canvas.width = Math.round(W * dpr); c.canvas.height = Math.round(H * dpr); }
     const ctx = c.canvas.getContext('2d')!;
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    ctx.fillStyle = tok('--board');
-    ctx.fillRect(0, 0, W, H);
+    paintBoard(ctx, 0, 0, W, H);
     // One frame for the whole loop, so the board doesn't jump: the box around every frame, plus a margin.
     const box = frameBox(c);
     const cw = box.x1 - box.x0 + 1, ch = box.y1 - box.y0 + 1;

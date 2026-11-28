@@ -12,6 +12,7 @@ import { icon } from './icons';
 import { onTheme, tok } from './theme';
 import { asCanvas, downloadSvg, Svg2D, svgFileName } from './svgExport';
 import { CellPainter, drawBoardLines, drawStarPoints, drawThumb, paintThumb } from './thumb';
+import { paintBoard } from './surface';
 
 const GW = 12, GH = 12;
 const SHOW = 10;
@@ -89,8 +90,7 @@ export function createAncestorsView(root: HTMLElement) {
     const W = editor.clientWidth, H = editor.clientHeight;
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     const s = Math.min(W / GW, H / GH);
-    ctx.fillStyle = tok('--board');
-    ctx.fillRect(0, 0, W, H);
+    paintBoard(ctx, 0, 0, W, H);
     drawBoardLines(ctx, GW * s, GH * s, s, 0, 0);
     drawStarPoints(ctx, GW, GH, s, 0, 0);
     const p = new CellPainter(s);

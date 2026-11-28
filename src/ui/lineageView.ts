@@ -8,6 +8,7 @@ import { emit, on } from './bus';
 import { CellPainter, drawBoardLines, drawThumb } from './thumb';
 import { asCanvas, downloadSvg, drawLegend, Svg2D, svgFileName } from './svgExport';
 import { alpha, onTheme, tok } from './theme';
+import { paintBoard } from './surface';
 
 type Mode = 'tree' | 'radial' | 'timeline';
 type Scale = 'linear' | 'sqrt' | 'log';
@@ -464,8 +465,7 @@ export function createLineageView(root: HTMLElement) {
     const dpr = preview.width / Math.max(1, preview.clientWidth);
     const W = preview.clientWidth, H = preview.clientHeight;
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    ctx.fillStyle = tok('--board');
-    ctx.fillRect(0, 0, W, H);
+    paintBoard(ctx, 0, 0, W, H);
     if (!result) return;
     const N = result.size;
     const f = result.frames[Math.min(gen, result.frames.length - 1)];

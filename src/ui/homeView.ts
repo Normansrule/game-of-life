@@ -17,6 +17,7 @@ import { numberBand, ruleToy, viewCards } from './homeSections';
 import { icon } from './icons';
 import { onTheme, reducedMotion, tok } from './theme';
 import * as sfx from './sfx';
+import { paintBoard } from './surface';
 
 const N = 19;
 const GO_COLS = 'ABCDEFGHJKLMNOPQRST'; // Go boards skip the letter I
@@ -218,19 +219,7 @@ export function createHomeView(root: HTMLElement) {
     const S = canvas.clientWidth || 480;
     if (canvas.width !== Math.round(S * dpr)) { canvas.width = Math.round(S * dpr); canvas.height = Math.round(S * dpr); }
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    ctx.fillStyle = tok('--board');
-    ctx.fillRect(0, 0, S, S);
-    // Faint straight grain.
-    ctx.save();
-    ctx.globalAlpha = 0.07;
-    ctx.strokeStyle = tok('--board-line');
-    for (let k = 0; k < 24; k++) {
-      const x0 = (k * 37.3) % S;
-      ctx.beginPath();
-      for (let y = 0; y <= S; y += 8) ctx.lineTo(x0 + Math.sin(y / 61 + k) * 3 + Math.sin(y / 17 + k * 2) * 0.8, y);
-      ctx.stroke();
-    }
-    ctx.restore();
+    paintBoard(ctx, 0, 0, S, S);
     m = S * 0.055;
     g = (S - 2 * m) / (N - 1);
     const line = tok('--board-line');

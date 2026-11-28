@@ -8,7 +8,8 @@ import { getPattern, patternCells } from '../engine/patterns';
 import { fmt, h } from './dom';
 import { icon } from './icons';
 import { CellPainter } from './thumb';
-import { alpha, onTheme, reducedMotion, tok } from './theme';
+import { alpha, onTheme, reducedMotion } from './theme';
+import { paintBoard } from './surface';
 
 // ---------- the rule toy ----------
 
@@ -160,8 +161,7 @@ function livingThumb(id: string) {
     if (canvas.width !== Math.round(W * dpr)) { canvas.width = Math.round(W * dpr); canvas.height = Math.round(H * dpr); }
     const ctx = canvas.getContext('2d')!;
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    ctx.fillStyle = tok('--board');
-    ctx.fillRect(0, 0, W, H);
+    paintBoard(ctx, 0, 0, W, H);
     const cw = box.x1 - box.x0 + 1, ch = box.y1 - box.y0 + 1;
     const s = Math.min(W / cw, H / ch, 16);
     const ox = (W - cw * s) / 2, oy = (H - ch * s) / 2;

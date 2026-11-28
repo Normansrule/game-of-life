@@ -22,6 +22,7 @@ import { GameBoard } from './gameBoard';
 import { icon } from './icons';
 import * as sfx from './sfx';
 import { onTheme, tok } from './theme';
+import { paintBoard } from './surface';
 
 const STORE = 'life-tree:game:v1';
 interface Saved { scores: Record<string, LevelScore>; chapter: number }
@@ -46,8 +47,7 @@ function drawTorus(canvas: HTMLCanvasElement, cells: Uint8Array, N: number) {
   const W = canvas.clientWidth;
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
   const s = W / N;
-  ctx.fillStyle = tok('--board');
-  ctx.fillRect(0, 0, W, W);
+  paintBoard(ctx, 0, 0, W, W);
   ctx.fillStyle = tok('--slate');
   ctx.beginPath();
   const r = s * 0.44;

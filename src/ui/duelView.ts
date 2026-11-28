@@ -15,6 +15,7 @@ import { icon } from './icons';
 import { alpha, onTheme, reducedMotion, tok } from './theme';
 import { CellPainter, drawBoardLines, drawStarPoints } from './thumb';
 import * as sfx from './sfx';
+import { paintBoard } from './surface';
 
 const N = 13;
 const ROUNDS = 5;
@@ -254,8 +255,7 @@ export function createDuelView(root: HTMLElement) {
     const dpr = canvas.width / Math.max(1, canvas.clientWidth);
     const { W, s } = geometry();
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    ctx.fillStyle = tok('--board');
-    ctx.fillRect(0, 0, W, W);
+    paintBoard(ctx, 0, 0, W, W);
     drawBoardLines(ctx, W, W, s, 0, 0);
     drawStarPoints(ctx, N, N, s, 0, 0);
     const now = performance.now();
