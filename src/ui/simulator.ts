@@ -135,6 +135,7 @@ export function createSimulator(root: HTMLElement) {
       setRule(v);
     },
   );
+  rulePreset.setAttribute('aria-label', 'Rule preset');
   ruleInput.addEventListener('change', () => setRule(ruleInput.value));
   const rulePanel = panel(
     'Rule',
@@ -149,6 +150,7 @@ export function createSimulator(root: HTMLElement) {
     '256',
     (v) => resize(+v),
   );
+  sizeSel.setAttribute('aria-label', 'Board size');
   let density = 0.3;
   const densityCtl = slider('Soup density', 0.02, 0.9, 0.01, density, (v) => (density = v), (v) => `${Math.round(v * 100)}%`);
   const worldPanel = panel(
@@ -169,7 +171,7 @@ export function createSimulator(root: HTMLElement) {
   const lookPanel = panel(
     'Appearance',
     h(
-      'div.row',
+      'label.row',
       {},
       h('span', {}, 'Stones'),
       select(PALETTES.map((p) => ({ value: p.id, label: p.name })), palette.id, (v) => {
@@ -238,7 +240,7 @@ export function createSimulator(root: HTMLElement) {
     ),
   );
 
-  const side = h('aside.side', {}, statsPanel, runPanel, patternsPanel, rulePanel, worldPanel, lookPanel, treePanel, ioPanel);
+  const side = h('div.side', {}, statsPanel, runPanel, patternsPanel, rulePanel, worldPanel, lookPanel, treePanel, ioPanel);
   root.append(h('div.sim', {}, stage, side));
 
   const renderer: GridRenderer = createRenderer(glCanvas, palette, boardTheme());

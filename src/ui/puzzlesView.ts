@@ -93,7 +93,7 @@ export function createPuzzlesView(root: HTMLElement) {
       h('h1', {}, 'Puzzles'),
       h('p', {}, 'Ten construction challenges, and a new one every day. Place stones on the board, press Check, and the same engine that runs the simulator decides whether your pattern does what the goal asks. Wrong answers are told what their pattern actually does, which is often the best clue. Solved one? Try again with fewer stones.')),
     h('div.pz-layout', {},
-      h('aside', {}, progress, list),
+      h('div.pz-side', {}, progress, list),
       h('section.panel.pz-main', {},
         h('div.pz-head', {}, title, chip),
         dailyLine,

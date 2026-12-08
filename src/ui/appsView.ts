@@ -157,11 +157,11 @@ export function createAppsView(root: HTMLElement) {
   };
   const cards = LIVE.map((app) => {
     const holder = h('div.demo-holder');
-    const card = h('article.app-card.live', {}, h('div.app-text', {}, h('h3', {}, app.title), h('p.field', {}, app.field), h('p', {}, app.body)), holder);
+    const card = h('article.app-card.live', {}, h('div.app-text', {}, h('h2', {}, app.title), h('p.field', {}, app.field), h('p', {}, app.body)), holder);
     demos.push({ demo: null, card, visible: false, started: false, make: app.demo! });
     return card;
   });
-  const more = MORE.map((app) => h('article.app-card', {}, h('h3', {}, app.title), h('p.field', {}, app.field), h('p', {}, app.body)));
+  const more = MORE.map((app) => h('article.app-card', {}, h('h2', {}, app.title), h('p.field', {}, app.field), h('p', {}, app.body)));
   root.append(
     h(
       'div.apps',

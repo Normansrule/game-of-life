@@ -36,6 +36,7 @@ export function createEvolveView(root: HTMLElement) {
 
   const startBtn = h('button.primary', { onclick: () => toggle() }, 'Start evolving');
   const popSel = select([{ value: '40', label: 'Population 40' }, { value: '60', label: 'Population 60' }, { value: '100', label: 'Population 100' }], String(popSize), (v) => { popSize = +v; restart(); });
+  popSel.setAttribute('aria-label', 'Population size');
   const stats = { gen: h('b', {}, '0'), best: h('b', {}, '—'), mean: h('b', {}, '—'), perf: h('b', {}, '—'), lambda: h('b', {}, '—'), ms: h('b', {}, '—') };
   const fitChart = h('canvas.chart.tall');
   const treeCanvas = h('canvas.evo-tree');
@@ -59,19 +60,19 @@ export function createEvolveView(root: HTMLElement) {
       h('div.controls', {}, startBtn, h('button', { onclick: () => { seed++; restart(); } }, 'New run'), popSel,
         h('button', { onclick: () => { icSeed++; drawST(); } }, 'New test ring'), runState),
       h('div.evo-grid', {},
-        h('section.panel', {}, h('h3', {}, 'Progress'), h('div.stats.two', {},
+        h('section.panel', {}, h('h2', {}, 'Progress'), h('div.stats.two', {},
           stat('Generation', stats.gen), stat('Best fitness (training)', stats.best), stat('Mean fitness', stats.mean),
           stat('Champion on unbiased rings', stats.perf), stat('Champion λ (share of 1s)', stats.lambda), stat('Time per generation', stats.ms)),
           fitChart,
           h('p.small.dim', {}, 'Training rings have a random density between 0 and 1, so "always answer 0" already scores about 50%. The red curve is the harder benchmark: rings where every cell is a fair coin flip, so the majority is narrow.')),
-        h('section.panel', {}, h('h3', {}, 'Space–time: champion vs. GKL'),
+        h('section.panel', {}, h('h2', {}, 'Space–time: champion vs. GKL'),
           h('div.evo-st-pair', {},
             h('figure', {}, champST, h('figcaption', {}, 'Evolved champion'), champVerdict),
             h('figure', {}, gklST, h('figcaption', {}, 'GKL rule (designed by hand, 1978)'), gklVerdict)),
           h('p.small.dim', {}, 'Time runs down; each row is the ring at one step, from the same random start. Look for the strategy: the early "block-expanding" rules grow solid blocks of the colour they guess; the best rules send "particles" (diagonal boundaries) that carry information across the ring and cancel each other out.'),
           h('div.small', {}, 'Champion rule table (hex): ', hexEl)),
       ),
-      h('section.panel.evo-tree-panel', {}, h('div.panel-head', {}, h('h3', {}, "The champion's family tree"), treeSave),
+      h('section.panel.evo-tree-panel', {}, h('div.panel-head', {}, h('h2', {}, "The champion's family tree"), treeSave),
         h('p.small.dim', {}, 'A phylogeny of rules. Each horizontal line is one rule, from the generation it was born to the last generation it survived selection (coloured by fitness, red through ochre to green). Curves join a child to its two parents. The champion is blue and its main line of descent (always through the parent that gave it most of its rule table) is drawn in heavy ink: follow it left to see the chain of crossovers and mutations that built it. Only rules that survived at least one round of selection are drawn.'),
         treeCanvas),
     ),

@@ -93,7 +93,9 @@ export function createDuelView(root: HTMLElement) {
   const record = h('p.duel-record');
   const verdict = h('div.duel-verdict', { 'aria-live': 'polite' });
   const opponentSel = select(OPPONENTS, opponent, (v) => { saved.opponent = v as Opponent; persist(); newGame(); });
+  opponentSel.setAttribute('aria-label', 'Opponent');
   const levelSel = select(LEVELS, level, (v) => { saved.level = v as Level; persist(); newGame(); });
+  levelSel.setAttribute('aria-label', 'Level');
   const preview = toggle('Show where it ends up', saved.preview, (v) => { saved.preview = v; persist(); draw(); });
   const newBtn = h('button', { type: 'button', onclick: () => newGame() }, 'New game');
 
@@ -103,7 +105,7 @@ export function createDuelView(root: HTMLElement) {
       h('p', {}, 'Life for two players, a variant called Immigration. You play black against the computer\u2019s white, or pass the device back and forth with a friend. Take turns placing stones, then the board runs: a new stone takes the colour of most of the stones that made it. After five rounds, the side with more stones wins.')),
     h('div.duel-layout', {},
       h('section.duel-main', {}, status, canvas, forecast),
-      h('aside.panel.duel-side', {},
+      h('div.panel.duel-side', {},
         roundEl,
         h('div.duel-score', {},
           h('div.duel-you', {}, h('span.duel-stone.black'), youLabel, youN),

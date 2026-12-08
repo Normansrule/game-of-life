@@ -1,6 +1,6 @@
 import katex from 'katex';
 import type { Cell } from '../engine/life';
-import { Hashlife } from '../engine/hashlife';
+import { DeepCore, type DeepRequest, type DeepSnapshot } from '../engine/deepCore';
 import { getPattern, patternCells } from '../engine/patterns';
 import { drawChart } from './chart';
 import { fitCanvas, fmt, h, select, slider, toast } from './dom';
@@ -19,7 +19,7 @@ function genText(g: number): string {
 }
 
 export function createDeepView(root: HTMLElement) {
-  let life = new Hashlife();
+  let snap: DeepSnapshot | null = null;
   let seed = 'gosper';
   let seedCells: Cell[] = patternCells(seed);
   let active = false;
@@ -29,7 +29,65 @@ export function createDeepView(root: HTMLElement) {
   let stepExp = 6;
   const history: { g: number; p: number }[] = [];
   const view = { cx: 0, cy: 0, cellPx: 6 };
-  let lastMs = 0;
+
+  // The universe lives in a worker; this side keeps the latest snapshot of
+  // what is on screen and asks for a new one after every step, pan or zoom.
+  let worker: Worker | null = null;
+  let local: DeepCore | null = null;
+  let nextId = 1;
+  /** Replies with an id below this belong to a universe that was reset. */
+  let epoch = 1;
+  let busy = false;
+  let busySince = 0;
+  let wantView = false;
+  function startWorker() {
+    try {
+      worker = new Worker(new URL('./deepWorker.ts', import.meta.url), { type: 'module' });
+      worker.onmessage = (e: MessageEvent<DeepSnapshot>) => receive(e.data);
+      worker.onerror = () => { worker?.terminate(); worker = null; local = new DeepCore(); busy = false; reset(); };
+    } catch {
+      local = new DeepCore();
+    }
+  }
+  function post(req: DeepRequest) {
+    busy = true;
+    busySince = performance.now();
+    if (worker) worker.postMessage(req);
+    else setTimeout(() => receive((local ??= new DeepCore()).handle(req)), 0);
+  }
+  function request(op: 'advance', gens: number): void;
+  function request(op: 'load' | 'view'): void;
+  function request(op: DeepRequest['op'], gens = 0) {
+    fitCanvas(canvas);
+    const v = { ...view, W: canvas.clientWidth || 800, H: canvas.clientHeight || 600 };
+    const base = { id: nextId++, view: v, follow };
+    if (op === 'load') post({ ...base, op, cells: seedCells });
+    else if (op === 'advance') post({ ...base, op, gens });
+    else post({ ...base, op });
+  }
+  /** Ask for fresh squares after a pan or zoom, once the engine is free. */
+  function refresh() {
+    if (busy) wantView = true;
+    else request('view');
+  }
+  function receive(s: DeepSnapshot) {
+    if (s.id < epoch) return;
+    busy = false;
+    snap = s;
+    if (follow) Object.assign(view, { cx: s.view.cx, cy: s.view.cy, cellPx: s.view.cellPx });
+    if (s.op !== 'view') {
+      history.push({ g: s.generation, p: s.population });
+      if (history.length > 400) history.splice(1, 1);
+    }
+    updateStats();
+    if (wantView) { wantView = false; request('view'); }
+  }
+  /** Generation of the latest snapshot. */
+  const gen = () => snap?.generation ?? 0;
+  function whenFree(fn: () => void) {
+    if (busy) toast('Still working on the last jump');
+    else fn();
+  }
 
   const canvas = h('canvas.deep-canvas');
   const statEls = { gen: h('b'), pop: h('b'), size: h('b'), level: h('b'), nodes: h('b'), hit: h('b'), ms: h('b') };
@@ -40,6 +98,7 @@ export function createDeepView(root: HTMLElement) {
     '20',
     () => {},
   );
+  jumpSel.setAttribute('aria-label', 'Jump size');
   const stepCtl = slider('Step size while playing', 0, 30, 1, stepExp, (v) => (stepExp = v), (v) => `2^${v} = ${fmt(2 ** v)} gens`);
 
   const patternSel = select(
@@ -52,14 +111,15 @@ export function createDeepView(root: HTMLElement) {
       reset();
     },
   );
+  patternSel.setAttribute('aria-label', 'Starting pattern');
   const controls = h(
     'div.controls',
     {},
     h('label', {}, 'Pattern ', patternSel),
     h('button', { onclick: () => run(1) }, '+1'),
-    h('button', { onclick: () => run(Math.max(1, life.generation)) }, 'Double generation'),
+    h('button', { onclick: () => run(Math.max(1, gen())) }, 'Double generation'),
     jumpSel,
-    h('button', { onclick: () => { const t = 2 ** +jumpSel.value; if (t > life.generation) run(t - life.generation); else toast('Already past that generation'); } }, 'Go'),
+    h('button', { onclick: () => { const t = 2 ** +jumpSel.value; if (t > gen()) run(t - gen()); else toast('Already past that generation'); } }, 'Go'),
     playBtn,
     h('button', { onclick: reset }, 'Reset'),
   );
@@ -77,7 +137,7 @@ export function createDeepView(root: HTMLElement) {
       {},
       h('div.lineage-main', {}, controls, h('div.tree-wrap', {}, canvas, h('div.tree-help', {}, 'Scroll to zoom · drag to pan · F toggles follow'))),
       h(
-        'aside.side',
+        'div.side',
         {},
         h('section.panel', {}, h('h3', {}, 'Deep time'), h('div.stats.two', {},
           stat('Generation', statEls.gen), stat('Population', statEls.pop), stat('Extent', statEls.size),
@@ -93,49 +153,39 @@ export function createDeepView(root: HTMLElement) {
   }
 
   function reset() {
-    life = new Hashlife();
-    life.load(seedCells);
+    if (!worker && !local) startWorker();
+    // A reset during a long jump abandons it: the worker is replaced.
+    if (busy && worker) { worker.terminate(); startWorker(); }
+    epoch = nextId;
+    busy = false;
+    wantView = false;
     history.length = 0;
-    history.push({ g: 0, p: life.population });
     playing = false;
     playBtn.textContent = 'Play';
     follow = true;
-    fitView();
-    updateStats();
+    request('load');
   }
 
   function run(gens: number) {
-    const t0 = performance.now();
-    life.advance(gens);
-    lastMs = performance.now() - t0;
-    history.push({ g: life.generation, p: life.population });
-    if (history.length > 400) history.splice(1, 1);
-    if (follow) fitView();
-    updateStats();
+    whenFree(() => request('advance', gens));
   }
 
   function fitView() {
-    const b = life.bounds();
-    fitCanvas(canvas);
-    const W = canvas.clientWidth || 800, H = canvas.clientHeight || 600;
-    if (!b) return;
-    const w = b.x1 - b.x0 + 1, hh = b.y1 - b.y0 + 1;
-    view.cellPx = Math.min(16, (W * 0.85) / w, (H * 0.85) / hh);
-    view.cx = (b.x0 + b.x1 + 1) / 2;
-    view.cy = (b.y0 + b.y1 + 1) / 2;
-    dirty = true;
+    follow = true;
+    refresh();
   }
 
   function updateStats() {
-    const b = life.bounds();
-    statEls.gen.textContent = genText(life.generation);
-    statEls.pop.textContent = fmt(life.population);
+    if (!snap) return;
+    const b = snap.bounds;
+    statEls.gen.textContent = genText(snap.generation);
+    statEls.pop.textContent = fmt(snap.population);
     statEls.size.textContent = b ? `${fmt(b.x1 - b.x0 + 1)} × ${fmt(b.y1 - b.y0 + 1)}` : '—';
-    statEls.level.textContent = `${life.root.k} (${fmt(2 ** life.root.k)}²)`;
-    statEls.nodes.textContent = fmt(life.nodeCount);
-    const t = life.stats.hits + life.stats.misses;
-    statEls.hit.textContent = t ? `${((life.stats.hits / t) * 100).toFixed(1)}%` : '—';
-    statEls.ms.textContent = `${lastMs.toFixed(1)} ms`;
+    statEls.level.textContent = `${snap.level} (${fmt(2 ** snap.level)}²)`;
+    statEls.nodes.textContent = fmt(snap.nodes);
+    const t = snap.hits + snap.misses;
+    statEls.hit.textContent = t ? `${((snap.hits / t) * 100).toFixed(1)}%` : '—';
+    statEls.ms.textContent = `${snap.ms.toFixed(1)} ms`;
     const pts = history.filter((p) => p.g > 0 && p.p > 0);
     const xs = pts.map((p) => Math.log10(p.g));
     const ys = pts.map((p) => Math.log10(p.p));
@@ -159,21 +209,28 @@ export function createDeepView(root: HTMLElement) {
     paintBoard(ctx, 0, 0, W, H);
     const px = view.cellPx;
     const vx0 = view.cx - W / 2 / px, vy0 = view.cy - H / 2 / px;
-    const viewRect = { x0: vx0 - 1, y0: vy0 - 1, x1: vx0 + W / px + 1, y1: vy0 + H / px + 1 };
-    // Stop descending at squares about one pixel wide.
-    const minSize = Math.max(1, 2 ** Math.floor(Math.log2(Math.max(1, 1 / px))));
     drawBoardLines(ctx, W, H, px, -vx0 * px, -vy0 * px);
     // Single cells are stones (or flat slate squares when small); squares that
     // stand for many cells are slate, darker the more of them are alive.
+    // The squares are in board coordinates, so a pan or zoom redraws the last
+    // snapshot at once while the worker prepares a sharper one.
     const stones = new CellPainter(px);
-    life.visit(minSize, viewRect, (x, y, s, d) => {
+    const q = snap?.squares ?? new Float64Array();
+    for (let i = 0; i < q.length; i += 4) {
+      const x = q[i], y = q[i + 1], s = q[i + 2], d = q[i + 3];
       const sx = (x - vx0) * px, sy = (y - vy0) * px;
-      if (s === 1) return stones.add(sx, sy);
+      if (sx > W || sy > H || sx + s * px < 0 || sy + s * px < 0) continue;
+      if (s === 1) { stones.add(sx, sy); continue; }
       const size = Math.max(1, s * px);
       ctx.fillStyle = alpha('--slate', Math.min(1, 0.55 + Math.sqrt(d) * 1.6));
       ctx.fillRect(sx, sy, size, size);
-    });
+    }
     stones.fill(ctx);
+    if (busy && performance.now() - busySince > 400) {
+      ctx.fillStyle = tok('--ink');
+      ctx.font = `600 13px ${tok('--ui')}`;
+      ctx.fillText('Computing…', 12, 22);
+    }
     ctx.fillStyle = tok('--ink-2');
     ctx.font = `12px ${tok('--ui')}`;
     ctx.fillText(`1 px = ${px >= 1 ? '1 cell' : `${fmt(Math.round(1 / px))} cells`}`, 12, H - 12);
@@ -191,6 +248,7 @@ export function createDeepView(root: HTMLElement) {
     view.cy = drag.cy - (e.offsetY - drag.y) / view.cellPx;
     follow = false;
     dirty = true;
+    refresh();
   });
   canvas.addEventListener('pointerup', () => (drag = null));
   canvas.addEventListener('wheel', (e) => {
@@ -203,6 +261,7 @@ export function createDeepView(root: HTMLElement) {
     view.cy = wy - (e.offsetY - H / 2) / view.cellPx;
     follow = false;
     dirty = true;
+    refresh();
   }, { passive: false });
   window.addEventListener('keydown', (e) => {
     if (active && e.key.toLowerCase() === 'f' && !(e.target instanceof HTMLInputElement)) {
@@ -211,8 +270,8 @@ export function createDeepView(root: HTMLElement) {
       toast(follow ? 'Following the pattern' : 'Follow off');
     }
   });
-  window.addEventListener('resize', () => (dirty = true));
-  onTheme(() => { if (life.generation || history.length) updateStats(); dirty = true; });
+  window.addEventListener('resize', () => { dirty = true; if (active) refresh(); });
+  onTheme(() => { updateStats(); dirty = true; });
 
   on('deep:load', ({ cells }) => {
     seedCells = cells;
@@ -224,10 +283,11 @@ export function createDeepView(root: HTMLElement) {
   function frame(now: number) {
     requestAnimationFrame(frame);
     if (!active) return;
-    if (playing && now - lastStep > 50) {
+    if (playing && !busy && now - lastStep > 50) {
       lastStep = now;
-      run(2 ** stepExp);
+      request('advance', 2 ** stepExp);
     }
+    if (busy && now - busySince > 400) dirty = true;
     if (dirty) {
       dirty = false;
       draw();
@@ -238,11 +298,8 @@ export function createDeepView(root: HTMLElement) {
   return {
     activate() {
       active = true;
-      if (life.generation === 0 && history.length === 0) reset();
-      requestAnimationFrame(() => {
-        fitView();
-        updateStats();
-      });
+      if (!snap && !busy) reset();
+      else requestAnimationFrame(() => refresh());
     },
     deactivate() {
       active = false;

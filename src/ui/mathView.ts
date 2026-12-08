@@ -335,6 +335,7 @@ export function createMathView(root: HTMLElement) {
     measured = null;
     drawMF();
   });
+  mfRuleSel.setAttribute('aria-label', 'Rule');
   const p0Ctl = slider('Start density p₀', 0.01, 0.99, 0.01, p0, (v) => {
     p0 = v;
     drawMF();
@@ -445,8 +446,8 @@ export function createMathView(root: HTMLElement) {
   function censusUI() {
     return h('div', {},
       h('div.fig-controls', {}, censusBtn, h('button', { onclick: () => { censusTotals.clear(); lifespans.length = 0; soupsDone = 0; objectsTotal = 0; censusRng = mulberry32(Date.now() % 1e9); startCensus(40); } }, 'Restart with a new seed')),
-      h('div.census-grid', {}, h('div', {}, h('h4', {}, 'Most common objects'), censusBars), h('div', {}, h('h4', {}, 'Summary'), censusStats)),
-      h('div.census-grid', {}, h('div', {}, h('h4', {}, 'Rank–frequency (log–log)'), zipfCanvas), h('div', {}, h('h4', {}, 'Generations until the soup settles'), lifeCanvas)),
+      h('div.census-grid', {}, h('div', {}, h('h3', {}, 'Most common objects'), censusBars), h('div', {}, h('h3', {}, 'Summary'), censusStats)),
+      h('div.census-grid', {}, h('div', {}, h('h3', {}, 'Rank–frequency (log–log)'), zipfCanvas), h('div', {}, h('h3', {}, 'Generations until the soup settles'), lifeCanvas)),
     );
   }
   function startCensus(target: number) {
@@ -691,6 +692,8 @@ One glider only ever stays a glider, so every other object costs at least 2.</p>
     ),
   );
   root.append(content);
+  // Wide equations scroll sideways; keyboard users need to be able to reach them.
+  content.querySelectorAll('.katex-display').forEach((el) => el.setAttribute('tabindex', '0'));
 
   onTheme(() => {
     charts.forEach((draw) => draw());

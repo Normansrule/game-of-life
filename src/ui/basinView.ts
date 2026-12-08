@@ -83,7 +83,7 @@ export function createBasinView(root: HTMLElement) {
       {},
       h('div.lineage-main', {}, controls, h('div.tree-wrap', {}, canvas)),
       h(
-        'aside.side',
+        'div.side',
         {},
         h('section.panel', {}, h('h3', {}, 'State space'), statsEl),
         h('section.panel', {}, h('h3', {}, 'Hovered state'), stateEl),

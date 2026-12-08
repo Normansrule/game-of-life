@@ -21,7 +21,7 @@ In 1970 John Conway and his students worked out the Game of Life by hand, with s
 
 **[Play](#play-learn-it-by-playing)** turns all of that into a game. Nine chapters each teach one idea by making you use it: predict the next generation, repair a still life, race a spaceship against the speed of light, aim gliders so their collision computes something, build a ship out of nothing but gliders. Finishing a chapter unlocks where that idea is used outside the board, from clocks and computer logic to CT scans and epidemics.
 
-New in 10.0, Play becomes a full game: an **[arcade](#the-arcade)** that races you against the clock with a streak multiplier and a daily run, win cards whose stars pop in while stones burst across the page, and 22 badges to collect. Every board in the app is now drawn on procedural kaya wood with lit, shaded stones, and **Go to anything** (Ctrl K, ⌘K or `/`) searches every view, chapter, recipe, pattern and section of the maths.
+New in 10.0 (refined in 10.1), Play becomes a full game: an **[arcade](#the-arcade)** that races you against the clock with a streak multiplier and a daily run, win cards whose stars pop in while stones burst across the page, and 22 badges to collect. Every board in the app is now drawn on procedural kaya wood with lit, shaded stones, and **Go to anything** (Ctrl K, ⌘K or `/`) searches every view, chapter, recipe, pattern and section of the maths.
 
 In 9.1, **[Synthesis](#synthesis)** showed how to build things in Life by crashing gliders together: a recipe book of the cheapest ways to make each object, worked out by the engine.
 
@@ -161,12 +161,12 @@ flowchart LR
 <!-- progress:start -->
 ![Progress by area](docs/media/progress.svg)
 
-**46 of 52 roadmap items done (88%).** Generated from the checklist below by `npm run progress`.
+**47 of 52 roadmap items done (90%).** Generated from the checklist below by `npm run progress`.
 
 | Area | Progress | Done | Up next |
 | --- | --- | --- | --- |
 | Simulator | ▰▰▰▰▰▰▰▰▰▱ 88% | 7 / 8 | Load patterns straight from LifeWiki |
-| Trees and time | ▰▰▰▰▰▰▰▰▰▱ 86% | 6 / 7 | Hashlife in a Web Worker for huge patterns |
+| Trees and time | ▰▰▰▰▰▰▰▰▰▰ 100% | 7 / 7 | all done |
 | Math | ▰▰▰▰▰▰▰▰▰▰ 100% | 9 / 9 | all done |
 | Applications | ▰▰▰▰▰▰▰▰▱▱ 75% | 3 / 4 | Neural cellular automata that regrow an image |
 | Games and labs | ▰▰▰▰▰▰▰▰▰▰ 100% | 6 / 6 | all done |
@@ -199,6 +199,7 @@ timeline
   v9.0 : Play, a game that teaches the maths
   v9.1 : Synthesis, building with gliders
   v10.0 : Arcade, badges, wood and lit stones, go to anything
+  v10.1 : Deep time in a worker, an accessibility pass
 ```
 
 Full details in [CHANGELOG.md](CHANGELOG.md).
@@ -224,7 +225,7 @@ Tick a box here and run `npm run progress` to redraw the bars above. CI fails if
 - [x] 3D spacetime with instanced cubes
 - [x] Hashlife deep time to 2^32 generations and beyond
 - [x] Ancestors: parent search and a family tree back in time
-- [ ] Hashlife in a Web Worker for huge patterns
+- [x] Hashlife in a Web Worker for huge patterns
 - [x] Export any tree as an SVG file
 
 #### Math
@@ -321,6 +322,8 @@ Every live cell at every generation becomes a Go stone, with time running upward
 
 ### Deep time (Hashlife)
 A from-scratch implementation of Gosper's **Hashlife** algorithm: a hash-consed quadtree with memoised futures. Jump a glider gun to generation 2³² (4,294,967,296) in milliseconds, double the generation with one click, watch population against generation on a log–log chart, and see the tree level, unique node count and cache hit rate live. It is tested cell for cell against the direct engine.
+
+The universe lives in a Web Worker. The page only ever receives the squares that are on screen, down to about one pixel each and never more than 75,000 of them, so a jump to 2^50 generations keeps the page animating, panning and zooming redraw the last view at once while a sharper one is prepared, and **Reset** abandons a jump that is taking too long.
 
 ![Hashlife jumping a pattern ahead, doubling the generation each time](docs/media/deep.gif)
 
@@ -545,6 +548,7 @@ src/
     lineage.ts     lineage tree builder
     basins.ts      exhaustive state-space analysis and radial basin layout
     hashlife.ts    Hashlife: hash-consed quadtree with memoised successors
+    deepCore.ts    deep time's engine: answers each request with the squares on screen
     census.ts      seeded random soups and object census
     classify.ts    Wolfram-class rule classifier and Langton's λ
     evolve.ts      1D rules, GKL, and a genetic algorithm for density classification
@@ -584,7 +588,8 @@ src/
     guideView.ts   the field guide: animated cards and their facts
     ...            the other ten views, charts, demos and small DOM helpers
                    (the GA runs in evolveWorker.ts, the 4×4 census in boxWorker.ts,
-                   the field guide's long runs in guideWorker.ts)
+                   the field guide's long runs in guideWorker.ts, and deep time's
+                   Hashlife in deepWorker.ts)
 tests/             Vitest specs
 scripts/           the progress tracker generator
 docs/              math, applications, the lineage-tree method, screenshots and the README GIFs (docs/media)
@@ -616,7 +621,7 @@ The design is called **Common Room**, after the Cambridge maths common room wher
 
 **States.** A cleared board says what to do next and offers a random soup or a glider. A view that fails to start shows what happened and a reload button, and the rest of the app keeps working. Searches and long runs show three stones being placed in turn while they work.
 
-**Accessibility.** Text contrast is at least 4.5:1 in both modes. There's a skip link and a visible focus ring, every icon button has a label, and the toggles report whether they're on. The home board can be played entirely from the keyboard.
+**Accessibility.** Text contrast is at least 4.5:1 in both modes. There's a skip link and a visible focus ring, every icon button has a label, and the toggles report whether they're on. The home board can be played entirely from the keyboard. Every view has a heading, every select and slider has a name, wide equations can be scrolled from the keyboard, and the search window is a proper combobox. Each release is checked with axe-core on every view, in both modes, with no violations left.
 
 | Home, Daylight | Home, Lamplight |
 | --- | --- |
