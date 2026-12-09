@@ -1,12 +1,12 @@
 import { type Cell, Life, bounds, normalize } from '../engine/life';
 import { RULE_PRESETS, parseRule, ruleToString } from '../engine/rules';
 import { PATTERNS, type PatternDef, getPattern, patternCells, transform } from '../engine/patterns';
-import { parsePlaintext, parseRLE, toRLE } from '../engine/rle';
+import { lifeWikiUrl, readPatternText, toRLE } from '../engine/rle';
 import { parseShare, shareFragment } from '../engine/share';
 import { PALETTES, getPalette } from '../render/palettes';
 import { type GridRenderer, type View, createRenderer } from '../render/renderer';
 import { drawChart } from './chart';
-import { fitCanvas, fmt, h, select, slider, toast, toggle } from './dom';
+import { fitCanvas, fmt, h, onFileDrop, select, slider, toast, toggle } from './dom';
 import { type IconName, icon, setIcon } from './icons';
 import { emit, on } from './bus';
 import { BoardSound, birthBands } from './sound';
@@ -103,6 +103,7 @@ export function createSimulator(root: HTMLElement) {
       h('button', { onclick: () => beginStamp('Glider', patternCells(getPattern('glider')!)) }, 'Place a glider'),
       h('button', { onclick: () => patternsPanel.scrollIntoView({ behavior: reducedMotion() ? 'auto' : 'smooth', block: 'start' }) }, 'Browse patterns')));
   const stage = h('div.stage', {}, glCanvas, overlay, toolbar, hud, stampHint, emptyState);
+  onFileDrop(stage, (f) => void openFile(f));
 
   // Stats panel
   const statEls = {
@@ -189,7 +190,7 @@ export function createSimulator(root: HTMLElement) {
   const thumbs: [HTMLCanvasElement, PatternDef][] = [];
   const cats = [...new Set(PATTERNS.map((p) => p.category))];
   for (const cat of cats) {
-    patternList.append(h('h4', {}, cat));
+    patternList.append(h('h3', {}, cat));
     const grid = h('div.pattern-grid');
     for (const p of PATTERNS.filter((q) => q.category === cat)) {
       const c = h('canvas.thumb');
@@ -212,7 +213,10 @@ export function createSimulator(root: HTMLElement) {
 
   // Import / export
   const recBtn = h('button', { onclick: () => toggleRecording() }, icon('record'), 'Record video');
-  const rleBox = h('textarea.rle', { rows: 5, spellcheck: 'false', placeholder: 'Paste RLE or plaintext (O = alive) here…' });
+  const rleBox = h('textarea.rle', { rows: 5, spellcheck: 'false', placeholder: 'Paste RLE or plaintext (O = alive) here, or drop a file on the board…', 'aria-label': 'Pattern text' });
+  const fileInput = h('input', { type: 'file', accept: '.rle,.cells,.txt,.lif,.mc', hidden: true, onchange: () => { const f = fileInput.files?.[0]; if (f) void openFile(f); fileInput.value = ''; } }) as HTMLInputElement;
+  const wikiInput = h('input.wiki-name', { type: 'text', placeholder: 'e.g. Sir Robin, 119P4H1V0', 'aria-label': 'LifeWiki pattern name', spellcheck: 'false', onkeydown: (e: Event) => { if ((e as KeyboardEvent).key === 'Enter') void fromLifeWiki(); } }) as HTMLInputElement;
+  const wikiNote = h('p.blurb.wiki-note', { 'aria-live': 'polite' });
   const ioPanel = panel(
     'Import / export',
     rleBox,
@@ -220,12 +224,18 @@ export function createSimulator(root: HTMLElement) {
       'div.row.wrap',
       {},
       h('button', { onclick: () => importText() }, 'Load'),
+      h('button', { onclick: () => fileInput.click() }, icon('upload'), 'Open file'),
+      fileInput,
       h('button', { onclick: () => exportRLE() }, 'Export RLE'),
       h('button', { onclick: () => void shareLink() }, icon('link'), 'Copy link'),
       h('button', { onclick: () => screenshot() }, 'Save PNG'),
       recBtn,
     ),
+    h('label.wiki-label', { for: 'wiki-name' }, 'From LifeWiki'),
+    h('div.row.wiki-row', {}, wikiInput, h('button', { onclick: () => void fromLifeWiki() }, 'Fetch')),
+    wikiNote,
   );
+  wikiInput.id = 'wiki-name';
 
   const treeBtn = h('button.primary.wide', { onclick: () => growTree() }, icon('tree'), 'Grow a lineage tree from this pattern');
   const treePanel = panel(
@@ -254,7 +264,7 @@ export function createSimulator(root: HTMLElement) {
 
   // ---------- behaviour ----------
   function panel(title: string, ...children: (Node | string)[]) {
-    return h('section.panel', {}, h('h3', {}, title), ...children);
+    return h('section.panel', {}, h('h2', {}, title), ...children);
   }
   function stat(label: string, el: HTMLElement) {
     return h('div.stat', {}, h('span', {}, label), el);
@@ -466,18 +476,52 @@ export function createSimulator(root: HTMLElement) {
     stampHint.classList.remove('show');
   }
 
-  function importText() {
-    const text = rleBox.value.trim();
+  async function openFile(file: File) {
+    const text = await file.text();
+    // Macrocell files can be far bigger than any board: they open in Deep time.
+    if (/^\[M2\]/.test(text)) {
+      emit('deep:file', { text, name: file.name });
+      emit('navigate', { route: 'deep' });
+      toast('Macrocell files open in Deep time');
+      return;
+    }
+    rleBox.value = text;
+    importText(text, file.name.replace(/\.\w+$/, ''));
+  }
+
+  /** Fetch a pattern's RLE from LifeWiki's pattern collection by its name. */
+  async function fromLifeWiki() {
+    const name = wikiInput.value.trim();
+    if (!name) return wikiInput.focus();
+    const url = lifeWikiUrl(name);
+    wikiNote.textContent = 'Fetching…';
+    try {
+      const res = await fetch(url);
+      if (res.status === 404) throw new Error(`LifeWiki has no pattern file called ${url.split('/').pop()}. The file name is usually the pattern's name in lower case with spaces and punctuation left out.`);
+      if (!res.ok) throw new Error(`LifeWiki answered ${res.status}.`);
+      const text = await res.text();
+      rleBox.value = text;
+      wikiNote.textContent = '';
+      importText(text, name);
+    } catch (e) {
+      // A network failure (offline, or the site refusing requests from other
+      // sites) lands here as a TypeError; say how to get the pattern by hand.
+      wikiNote.replaceChildren(
+        e instanceof TypeError ? "Couldn't reach LifeWiki from here. " : `${(e as Error).message} `,
+        h('a', { href: url, target: '_blank', rel: 'noopener' }, 'Open the file'),
+        ', copy it and paste it in the box above.',
+      );
+    }
+  }
+
+  function importText(given?: string, fallbackName = 'Imported pattern') {
+    const text = (given ?? rleBox.value).trim();
     if (!text) return toast('Paste a pattern first');
     try {
-      let cells: Cell[];
-      let name = 'Imported pattern';
-      if (/^\s*(#|x\s*=)/m.test(text) || /[bo$!]/.test(text.replace(/\s/g, '')) && !/[O*.]/.test(text)) {
-        const r = parseRLE(text);
-        cells = r.cells;
-        if (r.name) name = r.name;
-        if (r.rule) setRule(r.rule);
-      } else cells = parsePlaintext(text);
+      const r = readPatternText(text);
+      const cells = r.cells;
+      const name = r.name ?? fallbackName;
+      if (r.rule) setRule(r.rule);
       if (!cells.length) return toast('No live cells found in that text');
       beginStamp(name, cells);
       toast(`Loaded ${fmt(cells.length)} cells. Click to place.`);
@@ -707,6 +751,19 @@ export function createSimulator(root: HTMLElement) {
     },
     { passive: false },
   );
+
+  // Ctrl V (⌘V) anywhere on the board view pastes a pattern from the clipboard.
+  document.addEventListener('paste', (e) => {
+    if (!active || document.querySelector('dialog[open]')) return;
+    const tgt = e.target as HTMLElement;
+    if (tgt?.closest?.('input, textarea, select, [contenteditable=true]')) return;
+    const text = e.clipboardData?.getData('text/plain')?.trim();
+    if (!text) return;
+    e.preventDefault();
+    if (/^\[M2\]/.test(text)) { emit('deep:file', { text, name: 'pasted pattern' }); emit('navigate', { route: 'deep' }); return; }
+    rleBox.value = text;
+    importText(text, 'Pasted pattern');
+  });
 
   window.addEventListener('keydown', (e) => {
     if (!active) return;

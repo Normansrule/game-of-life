@@ -1,5 +1,13 @@
 # Changelog
 
+## 10.2.0
+
+- **Bring your own patterns.** Drop a pattern file on the board, open one with **Open file**, or press Ctrl V (⌘V) on the board to paste RLE or plaintext straight from the clipboard. The pattern's name and rule come with it.
+- **From LifeWiki.** Type a pattern's name (Sir Robin, 119P4H1V0, Gosper glider gun) and **Fetch** gets its RLE from LifeWiki's pattern collection. If there's no file by that name, the app says how LifeWiki names its files. If the browser can't reach LifeWiki (offline, or the site turns down requests from other sites), it links to the file so you can copy it in by hand.
+- **Macrocell in Deep time.** Deep time opens Golly's Macrocell files (`.mc`), the format for patterns too big to list cell by cell, straight into its quadtree, by **Open file** or by dropping the file on the board. **Save .mc** writes the universe out at any generation, sharing every repeated square: a Gosper gun at generation 65,536 is 4 KB. A broken file leaves the current universe alone and says which line is wrong, and Reset goes back to the file you opened. Macrocell files dropped or pasted on the main board open in Deep time.
+- **Headings.** Side-panel headings sit one level under each view's title, so screen-reader heading lists nest properly. axe-core finds nothing on any view.
+- Seven tests for Macrocell, pattern reading and LifeWiki names (131 in total).
+
 ## 10.1.0
 
 - **Deep time runs in the background.** Hashlife now lives in a Web Worker. A jump to 2^50 generations no longer freezes the page: the board keeps animating and shows *Computing…* while it works, and **Reset** abandons a jump that is taking too long. The worker sends only the squares that are on screen, down to about a pixel each and never more than 75,000, so a pan or zoom redraws the last view at once and a sharper one follows.

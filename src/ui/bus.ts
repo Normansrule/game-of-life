@@ -5,6 +5,8 @@ export interface BusEvents {
   'lineage:load': { cells: Cell[]; name: string };
   'sim:load': { cells: Cell[]; name: string; rule?: string };
   'deep:load': { cells: Cell[]; name: string };
+  /** A Macrocell file to open in Deep time. */
+  'deep:file': { text: string; name: string };
   'space:load': { cells: Cell[]; name: string };
   navigate: { route: string };
 }
