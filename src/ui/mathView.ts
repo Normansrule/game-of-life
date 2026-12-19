@@ -17,6 +17,7 @@ import { type ChartOptions, type Series, drawChart as paintChart } from './chart
 import { fitCanvas, fmt, h, select, slider } from './dom';
 import { sandpileLevels } from './physicsDemos';
 import { onTheme } from './theme';
+import { INTUITION } from './mathIntuition';
 
 /** The last chart drawn on each canvas, so all of them can be redrawn when the colour mode changes. */
 const charts = new Map<HTMLCanvasElement, () => void>();
@@ -43,7 +44,16 @@ function md(html: string): string {
 }
 
 function section(id: string, title: string, body: string, ...figures: HTMLElement[]) {
-  return h('section.math-section', { id }, h('h2', {}, title), h('div.prose', { html: md(body) }), ...figures);
+  return h('section.math-section', { id }, h('h2', {}, title), intuition(id), h('div.prose', { html: md(body) }), ...figures);
+}
+
+/** The idea in plain words, and where it is used, ahead of the formal treatment. */
+function intuition(id: string): HTMLElement | null {
+  const it = INTUITION[id];
+  if (!it) return null;
+  return h('div.intuition', {},
+    h('div', {}, h('h3', {}, 'In plain words'), h('p', {}, it.plain)),
+    h('div', {}, h('h3', {}, 'Where it matters'), h('p', {}, it.use)));
 }
 
 function figure(caption: string, ...content: (HTMLElement | string)[]) {

@@ -21,6 +21,8 @@ In 1970 John Conway and his students worked out the Game of Life by hand, with s
 
 **[Play](#play-learn-it-by-playing)** turns all of that into a game. Nine chapters each teach one idea by making you use it: predict the next generation, repair a still life, race a spaceship against the speed of light, aim gliders so their collision computes something, build a ship out of nothing but gliders. Finishing a chapter unlocks where that idea is used outside the board, from clocks and computer logic to CT scans and epidemics.
 
+New in 10.3: three more practical applications ([percolation and firebreaks, evacuation, and circuit routing](#applications)), a **Why it works** panel on every application that gives the rule, the reasoning and an experiment to try, and a plain-words introduction to every section of the maths.
+
 New in 10.0 (refined in 10.1), Play becomes a full game: an **[arcade](#the-arcade)** that races you against the clock with a streak multiplier and a daily run, win cards whose stars pop in while stones burst across the page, and 22 badges to collect. Every board in the app is now drawn on procedural kaya wood with lit, shaded stones, and **Go to anything** (Ctrl K, ⌘K or `/`) searches every view, chapter, recipe, pattern and section of the maths.
 
 In 9.1, **[Synthesis](#synthesis)** showed how to build things in Life by crashing gliders together: a recipe book of the cheapest ways to make each object, worked out by the engine.
@@ -122,7 +124,7 @@ Every view in the app, recorded from the running site.
 - **State-space trees.** Every configuration of a tiny board, and the cycle each one falls into.
 - **Rule atlas, evolution and puzzles.** Eighteen rules run side by side and get classified as they go. A genetic algorithm breeds rules that compute. Ten puzzles, and a new one every day, are checked by the engine.
 - **Duel.** Life for two players, a variant called Immigration. Your black stones play the computer's white over five rounds, at three levels, or a friend on the same device.
-- **Math and applications.** Twenty sections of math with live charts, and eighteen running models of real systems.
+- **Math and applications.** Twenty sections of math with live charts, each opening with the idea in plain words and where it matters, and twenty-one running models of real systems, each with the reasoning behind it.
 - **Stones you can hear.** Turn on sound effects with the speaker in the top bar and every stone you place clicks onto the wood, on the main board, the home page, the puzzles and Duel. A solved puzzle or a won game gets a short chime.
 - **Daylight and Lamplight.** Light and dark colour modes that follow your system, or that you pick with the sun and moon button.
 - **Works everywhere.** The layout works on phones, every control can be reached with the keyboard, and reduced-motion settings are respected.
@@ -161,14 +163,14 @@ flowchart LR
 <!-- progress:start -->
 ![Progress by area](docs/media/progress.svg)
 
-**48 of 53 roadmap items done (91%).** Generated from the checklist below by `npm run progress`.
+**49 of 54 roadmap items done (91%).** Generated from the checklist below by `npm run progress`.
 
 | Area | Progress | Done | Up next |
 | --- | --- | --- | --- |
 | Simulator | ▰▰▰▰▰▰▰▰▰▱ 89% | 8 / 9 | Load patterns straight from LifeWiki |
 | Trees and time | ▰▰▰▰▰▰▰▰▰▰ 100% | 7 / 7 | all done |
 | Math | ▰▰▰▰▰▰▰▰▰▰ 100% | 9 / 9 | all done |
-| Applications | ▰▰▰▰▰▰▰▰▱▱ 75% | 3 / 4 | Neural cellular automata that regrow an image |
+| Applications | ▰▰▰▰▰▰▰▰▱▱ 80% | 4 / 5 | Neural cellular automata that regrow an image |
 | Games and labs | ▰▰▰▰▰▰▰▰▰▰ 100% | 6 / 6 | all done |
 | Apps and publishing | ▰▰▰▰▰▰▰▰▱▱ 83% | 15 / 18 | Intel Mac build; Code-signed installers |
 <!-- progress:end -->
@@ -201,6 +203,7 @@ timeline
   v10.0 : Arcade, badges, wood and lit stones, go to anything
   v10.1 : Deep time in a worker, an accessibility pass
   v10.2 : Bring your own patterns: files, paste, LifeWiki, Macrocell
+  v10.3 : Practical applications, reasoning and intuition
 ```
 
 Full details in [CHANGELOG.md](CHANGELOG.md).
@@ -245,6 +248,7 @@ Tick a box here and run `npm run progress` to redraw the bars above. CI fails if
 - [x] The original nine demos (caves, fires, epidemics, Rule 30 and more)
 - [x] Heart, wind tunnel, sandpile, Wa-Tor and snowflakes
 - [x] Traffic, segregation, chemical waves and Lenia
+- [x] Percolation, evacuation and wavefront routing, and the reasoning behind every demo
 - [ ] Neural cellular automata that regrow an image
 
 #### Games and labs
@@ -374,12 +378,21 @@ The computer tries each empty point near the stones, runs the board forward and 
 ![A game of Immigration against the computer](docs/media/duel.gif)
 
 ### The math
+Every section opens with two short panels: **In plain words**, the idea without symbols, and **Where it matters**, where the same idea earns its keep outside Life (convolutions in neural networks, pigeonhole arguments in random-number generators, inverse problems in CT scanners, and so on). The formal treatment follows.
+
 A long-form page with KaTeX formulas and charts computed live from the same engine: the rule as a formula, convolution, counting rules and states, **mean-field theory** with a cobweb diagram checked against real soups, **block entropy**, **damage spreading**, the **speed of light**, growth rates of guns, **phase space and the Garden of Eden theorem**, a proof that the lineage tree is well defined, the **linear replicator rule over the two-element field 𝔽₂**, Turing universality, Hashlife, a live **census of random soups** with a Zipf rank–frequency fit and Shannon diversity, **self-organised criticality and the sandpile group** (the abelian property, the group order as a determinant and spanning-tree count, the group identity drawn live, and a measured avalanche exponent), **rule space and the edge of chaos** (Langton's λ against live-classified random rules, and a proof that the replicator rule erases every pattern on a 2^k torus), and **evolving computation** (why local majority fails, how GKL works, the GA's fitness function, and the Land–Belew impossibility result, with live accuracy curves), and **every pattern in a 4×4 box**: Burnside's lemma counts the 8548 patterns up to symmetry, and all of them are run to their fate in a background thread, with the share of each outcome, fate by starting size, the lifespan distribution and a gallery of the longest-lived methuselahs, and **running time backwards**: parents as a constraint-satisfaction problem, and all 2^25 5×5 patterns stepped once to show how unevenly the 512 possible 3×3 results are reached (entropy 7.40 of 9 bits), and **building with gliders**: the glider cost of an object, a proof that the two-glider catalogue is complete, which objects cost exactly 2, and why a Garden of Eden can never be built. See [docs/MATH.md](docs/MATH.md).
 
 ![Scrolling the math page: formulas and charts computed live from the engine](docs/media/math.gif)
 
 ### Applications
-Eighteen live demos, each new one backed by a unit-tested model in `src/engine/models/`.
+Twenty-one live demos, each new one backed by a unit-tested model in `src/engine/models/`. Every card has a **Why it works** panel with three parts: the local rule in a sentence, why that rule adds up to what you see, and one experiment to try with the demo's own controls.
+
+New in 10.3, three practical applications:
+- **Firebreaks, vaccines and the percolation threshold.** Light the west edge of a random forest and see whether the fire gets across. A chart, measured live, shows the chance of crossing jumping from almost 0 to almost 1 near 59.3% tree density. The same threshold logic is behind thinning forests, herd immunity, oil in porous rock and network resilience.
+- **Evacuation: why exit width matters.** A floor-field model of a room emptying through one door, the kind used to check stadium and building designs. The floor is shaded by walking distance, and a run log compares evacuation times for different door widths.
+- **Routing and path planning by wavefront.** Lee's 1961 circuit-board router: a wave floods a maze one square per step, then a shortest path is traced back. Click to add or remove walls and the wave runs again.
+
+![The percolation demo with its Why it works panel open](docs/screenshots/apps-percolation.png)
 
 | Heart arrhythmia | Wind tunnel | Snowflake |
 | --- | --- | --- |
@@ -568,7 +581,8 @@ src/
     game.ts        the game: chapters, levels and the checks that judge every answer
     arcade.ts      the arcade: seeded questions answered by the engine, scoring and streaks
     badges.ts      badges worked out from the game's scores and the arcade's records
-    models/        sandpile, FHP gas, Wa-Tor, excitable medium, snowflakes, Lenia, Schelling, hodgepodge, traffic
+    models/        sandpile, FHP gas, Wa-Tor, excitable medium, snowflakes, Lenia, Schelling, hodgepodge, traffic,
+                   percolation, evacuation, wavefront routing
   render/
     renderer.ts    the Go board shader (WebGL2) and its Canvas 2D fallback
     palettes.ts    stone colourings: turns, age, slate

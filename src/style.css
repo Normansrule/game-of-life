@@ -1195,3 +1195,21 @@ canvas.burst { position: fixed; inset: 0; width: 100vw; height: 100vh; max-width
 .wiki-row input { flex: 1; min-width: 0; }
 .wiki-note:empty { display: none; }
 .wiki-note { margin: 6px 0 0; }
+
+/* 10.3: the reasoning behind each application */
+.why { margin-top: 12px; border-top: 1px solid var(--rule); padding-top: 10px; }
+.why summary { cursor: pointer; font: 650 var(--fs-sm) var(--ui); color: var(--ink); list-style: none; display: inline-flex; align-items: center; gap: 8px; min-height: 32px; }
+.why summary::-webkit-details-marker { display: none; }
+.why summary::before { content: ''; width: 7px; height: 7px; border-right: 2px solid currentColor; border-bottom: 2px solid currentColor; transform: rotate(-45deg); transition: transform 160ms var(--ease-out); }
+.why[open] summary::before { transform: rotate(45deg); }
+.why dl { margin: 6px 0 0; display: grid; gap: 4px; }
+.why dt { font: 650 var(--fs-xs) var(--ui); letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); margin-top: 8px; }
+.why dd { margin: 0; }
+@media (prefers-reduced-motion: reduce) { .why summary::before { transition: none; } }
+
+/* 10.3: plain words before the maths */
+.intuition { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 12px 28px; margin: 4px 0 18px; padding: 16px 18px; border-radius: var(--radius); background: var(--ground-2); box-shadow: inset 3px 0 0 var(--ink); }
+.intuition h3 { margin: 0 0 4px; font: 650 var(--fs-xs) var(--ui); letter-spacing: 0.06em; text-transform: uppercase; color: var(--ink-2); }
+.intuition p { margin: 0; font-family: var(--text); line-height: 1.55; }
+.why dt, .why dd { text-align: left; }
+.why dd { font: 400 var(--fs-md) / 1.55 var(--text); font-variant-numeric: normal; }

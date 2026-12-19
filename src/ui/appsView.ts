@@ -13,6 +13,8 @@ import {
 } from './demos';
 import { bzDemo, leniaDemo, ringRoadDemo, schellingDemo } from './moreDemos';
 import { fluidDemo, heartDemo, predatorPreyDemo, sandpileDemo, snowflakeDemo } from './physicsDemos';
+import { evacuationDemo, percolationDemo, wavefrontDemo } from './practicalDemos';
+import { WHY } from './appsWhy';
 
 interface App {
   title: string;
@@ -131,6 +133,24 @@ const LIVE: App[] = [
     body: "Bert Chan's Lenia (2019) makes Life continuous: cell values are real numbers, the neighbourhood is a smooth ring of radius 13, and growth is a bell curve instead of a birth/survival table. Out of these rules come hundreds of 'species' that move, turn and collide like microorganisms. The creature here is Orbium, a glider with constant mass; the test suite checks that it keeps its mass and travels. Lenia is a testbed for open-ended evolution, self-organisation and the continuous neural cellular automata now used in machine learning.",
     demo: leniaDemo,
   },
+  {
+    title: 'Firebreaks, vaccines and the percolation threshold',
+    field: 'Fire management, epidemiology & materials',
+    body: 'Scatter trees at random and light one edge of the forest. Whether the fire reaches the far side hardly depends on the details of burning at all: it depends on whether touching trees form an unbroken chain across the map. That question, percolation, has one of the sharpest answers in mathematics. On a square grid the chain appears at a density of 59.27%, and the chance of crossing jumps from nearly zero to nearly one around it. The same threshold idea decides how far a forest must be thinned to stop crown fires, what share of people must be immune for an epidemic to fizzle (herd immunity), whether water seeps through coffee grounds or oil through rock, and how many routers a network can lose before it splits.',
+    demo: percolationDemo,
+  },
+  {
+    title: 'Evacuation: why exit width matters',
+    field: 'Fire safety & building design',
+    body: "Floor-field automata are how engineers check that a stadium, theatre or aircraft empties in time. The floor is a grid; each square knows how far it is from the nearest exit, and each person steps to a free neighbouring square that is closer. Nobody plans a route and nobody talks to anyone, yet the model reproduces what happens in real evacuation drills: crowds funnel into an arc around the door, jam there, and leave at a steady rate set by the door's width. Regulations that size exits by people per metre of door per minute come from the same observation.",
+    demo: evacuationDemo,
+  },
+  {
+    title: 'Routing and path planning by wavefront',
+    field: 'Circuit design, robotics & games',
+    body: "In 1961 C. Y. Lee needed to route wires across printed circuit boards without crossing other wires. His method is a cellular automaton: release a wave from the start pin, let every free square that touches the wave join it one step later, and number the squares in the order they join. When the wave reaches the target, walk back downhill through the numbers. The route is guaranteed to be as short as possible, it goes round any obstacle, and if no route exists the wave simply stops. Grid routers for chips, robot planners and game pathfinding (where A* is a faster, aimed version of the same wave) all descend from it.",
+    demo: wavefrontDemo,
+  },
 ];
 
 const MORE: App[] = [
@@ -145,6 +165,18 @@ const MORE: App[] = [
   { title: 'Art, music & design', field: 'Creative coding', body: 'Generative artists, musicians and architects use automata to produce textures, rhythms and facade patterns. Their mix of order and surprise is easy to steer by choosing the rule and the seed.' },
 ];
 
+/** "Why it works": the rule, the reasoning, and an experiment, folded away until opened. */
+function whyBlock(title: string): HTMLElement | null {
+  const w = WHY[title];
+  if (!w) return null;
+  return h('details.why', {},
+    h('summary', {}, 'Why it works'),
+    h('dl', {},
+      h('dt', {}, 'The local rule'), h('dd', {}, w.rule),
+      h('dt', {}, 'Why it adds up'), h('dd', {}, w.why),
+      h('dt', {}, 'Try this'), h('dd', {}, w.tryIt)));
+}
+
 export function createAppsView(root: HTMLElement) {
   const demos: { demo: Demo | null; card: HTMLElement; visible: boolean; started: boolean; make: () => Demo }[] = [];
   // A demo that can't draw (no 2D canvas, or it throws) is replaced by a note instead of a blank box.
@@ -157,7 +189,7 @@ export function createAppsView(root: HTMLElement) {
   };
   const cards = LIVE.map((app) => {
     const holder = h('div.demo-holder');
-    const card = h('article.app-card.live', {}, h('div.app-text', {}, h('h2', {}, app.title), h('p.field', {}, app.field), h('p', {}, app.body)), holder);
+    const card = h('article.app-card.live', {}, h('div.app-text', {}, h('h2', {}, app.title), h('p.field', {}, app.field), h('p', {}, app.body), whyBlock(app.title)), holder);
     demos.push({ demo: null, card, visible: false, started: false, make: app.demo! });
     return card;
   });
@@ -166,7 +198,7 @@ export function createAppsView(root: HTMLElement) {
     h(
       'div.apps',
       {},
-      h('header.math-hero', {}, h('h1', {}, 'Where cellular automata are used'), h('p', {}, 'Life itself is a toy, but its core idea (many simple cells, local rules, global behaviour) models a remarkable range of real systems. The first eighteen are running live in your browser. Every demo is a short, readable file: the models are in src/engine/models and src/ui/demos.ts.')),
+      h('header.math-hero', {}, h('h1', {}, 'Where cellular automata are used'), h('p', {}, 'Life itself is a toy, but its core idea (many simple cells, local rules, global behaviour) models a remarkable range of real systems. The first twenty-one are running live in your browser, and each one opens up to show its rule, why that rule adds up to what you see, and an experiment to try. Every demo is a short, readable file: the models are in src/engine/models and src/ui/demos.ts.')),
       h('div.app-grid.live-grid', {}, ...cards),
       h('h2.more-title', {}, 'More applications'),
       h('div.app-grid', {}, ...more),

@@ -1,5 +1,15 @@
 # Changelog
 
+## 10.3.0
+
+- **Three new practical applications**, each a live demo backed by a tested model:
+  - **Firebreaks, vaccines and the percolation threshold.** Light one edge of a random forest and watch whether the fire crosses. A chart measured live in the browser shows the chance of crossing jumping from nearly 0 to nearly 1 around 59.3% density, and marks your setting. The card explains why the same threshold decides forest thinning, herd immunity, seepage through rock and how many routers a network can lose.
+  - **Evacuation: why exit width matters.** A floor-field model of a room emptying through a door. The floor is shaded by walking distance to the exit, a chart follows how many people are still inside, and a run log compares door widths.
+  - **Routing and path planning by wavefront.** Lee's 1961 circuit-board router. A wave floods a maze one square per step, then the shortest path is traced back. Click to add or remove walls.
+- **Why it works, on every application.** All 21 demo cards open up to show the local rule in a sentence, why that rule adds up to the behaviour on screen, and one experiment to try with the demo's controls, with what it shows.
+- **The maths in plain words.** Each of the 20 sections of the Math page now opens with the idea without symbols ("In plain words") and where the same idea is used outside Life ("Where it matters").
+- Seven tests for the new models (138 in total): the percolation threshold, shortest paths that match the wave's numbers, everyone leaving the room, wider doors emptying it faster, and never two people on one square.
+
 ## 10.2.0
 
 - **Bring your own patterns.** Drop a pattern file on the board, open one with **Open file**, or press Ctrl V (⌘V) on the board to paste RLE or plaintext straight from the clipboard. The pattern's name and rule come with it.
