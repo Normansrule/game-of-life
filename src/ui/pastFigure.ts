@@ -6,8 +6,9 @@
 import { preimageCounts3x3 } from '../engine/predecessors';
 import { drawChart } from './chart';
 import { h } from './dom';
-import { onTheme, tok } from './theme';
+import { onTheme } from './theme';
 import { CellPainter } from './thumb';
+import { paintBoard } from './surface';
 
 const TOTAL = 1 << 25;
 const CHUNK = 1 << 20;
@@ -19,8 +20,7 @@ function drawWindow(canvas: HTMLCanvasElement, m: number) {
   const ctx = canvas.getContext('2d')!;
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
   const c = S / 3;
-  ctx.fillStyle = tok('--board');
-  ctx.fillRect(0, 0, S, S);
+  paintBoard(ctx, 0, 0, S, S);
   const p = new CellPainter(c);
   for (let i = 0; i < 9; i++) if ((m >> i) & 1) p.add((i % 3) * c, Math.floor(i / 3) * c);
   p.fill(ctx, '--slate');

@@ -7,6 +7,7 @@ import { fitCanvas, fmt, h, select, slider, toast } from './dom';
 import { on } from './bus';
 import { alpha, onTheme, tok } from './theme';
 import { CellPainter, drawBoardLines } from './thumb';
+import { paintBoard } from './surface';
 
 const SEEDS = ['gosper', 'simkin', 'switchengine', 'line', 'acorn', 'rabbits', 'rpentomino', 'copperhead', 'glider'];
 
@@ -155,8 +156,7 @@ export function createDeepView(root: HTMLElement) {
     const dpr = canvas.width / Math.max(1, canvas.clientWidth);
     const W = canvas.clientWidth, H = canvas.clientHeight;
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    ctx.fillStyle = tok('--board');
-    ctx.fillRect(0, 0, W, H);
+    paintBoard(ctx, 0, 0, W, H);
     const px = view.cellPx;
     const vx0 = view.cx - W / 2 / px, vy0 = view.cy - H / 2 / px;
     const viewRect = { x0: vx0 - 1, y0: vy0 - 1, x1: vx0 + W / px + 1, y1: vy0 + H / px + 1 };

@@ -26,20 +26,22 @@
         <a href="#play" data-route="play">Play</a>
         <a href="#guide" data-route="guide">Field guide</a>
         <a href="#lineage" data-route="lineage">Lineage</a>
-        <a href="#ancestors" data-route="ancestors">Ancestors</a>
+        <a href="#ancestors" data-route="ancestors" class="more-only">Ancestors</a>
         <a href="#synth" data-route="synth">Synthesis</a>
-        <a href="#space" data-route="space">Spacetime</a>
-        <a href="#deep" data-route="deep">Deep time</a>
-        <a href="#basins" data-route="basins">State space</a>
-        <a href="#atlas" data-route="atlas">Rule atlas</a>
-        <a href="#evolve" data-route="evolve">Evolution</a>
+        <a href="#space" data-route="space" class="more-only">Spacetime</a>
+        <a href="#deep" data-route="deep" class="more-only">Deep time</a>
+        <a href="#basins" data-route="basins" class="more-only">State space</a>
+        <a href="#atlas" data-route="atlas" class="more-only">Rule atlas</a>
+        <a href="#evolve" data-route="evolve" class="more-only">Evolution</a>
         <a href="#puzzles" data-route="puzzles">Puzzles</a>
-        <a href="#duel" data-route="duel">Duel</a>
+        <a href="#duel" data-route="duel" class="more-only">Duel</a>
         <a href="#math" data-route="math">Math</a>
-        <a href="#apps" data-route="apps">Applications</a>
+        <a href="#apps" data-route="apps" class="more-only">Applications</a>
+        <button class="tabs-more" id="more-btn" type="button" aria-haspopup="dialog">More<svg viewBox="0 0 24 24" class="ico" aria-hidden="true"><path d="M7 10l5 5 5-5"/></svg></button>
         <span class="tab-dot" aria-hidden="true"></span>
       </nav>
       <div class="topbar-end">
+        <button class="search-btn" id="search-btn" type="button" aria-label="Go to anything (Ctrl K)"><svg viewBox="0 0 24 24" class="ico" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6"/><path d="M15 15l5 5"/></svg><span>Search</span><kbd id="search-kbd">Ctrl K</kbd></button>
         <button class="mode-btn" id="sfx-btn" type="button"></button>
         <button class="mode-btn" id="mode-btn" type="button"></button>
         <button class="get-app" id="get-app" type="button">Get the app</button>

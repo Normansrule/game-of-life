@@ -94,8 +94,12 @@ void main() {
   // Straight grain running down the board, in world units so it moves with the board.
   vec3 col = uBoard;
   if (uZoom >= 3.0) {
-    float g = sin((world.x + 1.7 * sin(world.y * 0.045 + world.x * 0.013)) * 1.9);
+    float gx = world.x + 1.7 * sin(world.y * 0.045 + world.x * 0.013);
+    float g = sin(gx * 1.9);
     col *= 1.0 - 0.03 * smoothstep(0.2, 1.0, g);
+    // Finer rings between the broad ones, and slow changes of tone across the board.
+    col *= 1.0 - 0.014 * (0.5 + 0.5 * sin(gx * 7.7 + 1.3)) * smoothstep(3.0, 8.0, uZoom);
+    col *= 1.0 + 0.025 * sin(gx * 0.21 + 0.8);
   }
 
   vec2 s = fetchCell(cell);
@@ -146,6 +150,9 @@ void main() {
   }
 
   if (!inside) col = mix(col, uEdge, 0.4); // wrapped copies are dimmed
+  // Light falls from the top left and fades toward the corners, as under a lamp.
+  vec2 uv = px / uRes - 0.5;
+  col *= 1.0 - 0.22 * dot(uv, uv) + 0.035 * (-uv.x - uv.y);
   outColor = vec4(col, 1.0);
 }`;
 

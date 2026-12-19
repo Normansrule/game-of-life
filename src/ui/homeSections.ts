@@ -8,7 +8,8 @@ import { getPattern, patternCells } from '../engine/patterns';
 import { fmt, h } from './dom';
 import { icon } from './icons';
 import { CellPainter } from './thumb';
-import { alpha, onTheme, reducedMotion, tok } from './theme';
+import { alpha, onTheme, reducedMotion } from './theme';
+import { paintBoard } from './surface';
 
 // ---------- the rule toy ----------
 
@@ -122,7 +123,8 @@ const GROUPS: [string, Card[]][] = [
     { route: 'evolve', name: 'Evolution', what: 'Breed rules with a genetic algorithm and watch them get better at a task.', pattern: 'lwss' },
   ]],
   ['Play', [
-    { route: 'play', name: 'The game', what: 'Nine chapters that teach the maths by playing it, from the rule itself to the edge of chaos.', pattern: 'copperhead' },
+    { route: 'play', name: 'The game', what: 'Nine chapters that teach the maths by playing it, from the rule itself to the edge of chaos, with badges to earn.', pattern: 'copperhead' },
+    { route: 'play/arcade', name: 'Arcade', what: 'Read the rule against the clock: three lives, a streak multiplier and a daily run that everyone shares.', pattern: 'mwss' },
     { route: 'puzzles', name: 'Puzzles', what: 'Ten challenges, from a still life to a spaceship, checked by the engine.', pattern: 'glider' },
     { route: 'duel', name: 'Duel', what: 'Life for two players: your black stones against the computer\u2019s white, over five rounds.', pattern: 'beacon' },
   ]],
@@ -160,8 +162,7 @@ function livingThumb(id: string) {
     if (canvas.width !== Math.round(W * dpr)) { canvas.width = Math.round(W * dpr); canvas.height = Math.round(H * dpr); }
     const ctx = canvas.getContext('2d')!;
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    ctx.fillStyle = tok('--board');
-    ctx.fillRect(0, 0, W, H);
+    paintBoard(ctx, 0, 0, W, H);
     const cw = box.x1 - box.x0 + 1, ch = box.y1 - box.y0 + 1;
     const s = Math.min(W / cw, H / ch, 16);
     const ox = (W - cw * s) / 2, oy = (H - ch * s) / 2;

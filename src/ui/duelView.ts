@@ -15,6 +15,8 @@ import { icon } from './icons';
 import { alpha, onTheme, reducedMotion, tok } from './theme';
 import { CellPainter, drawBoardLines, drawStarPoints } from './thumb';
 import * as sfx from './sfx';
+import { paintBoard } from './surface';
+import { burst } from './celebrate';
 
 const N = 13;
 const ROUNDS = 5;
@@ -205,7 +207,7 @@ export function createDuelView(root: HTMLElement) {
       persist();
     }
     wonAt = performance.now();
-    if (winner === 1 || (winner === 2 && opponent === 'friend')) sfx.chime(5);
+    if (winner === 1 || (winner === 2 && opponent === 'friend')) { sfx.chime(5); const r = canvas.getBoundingClientRect(); burst(110, { x: r.left + r.width / 2, y: r.top + r.height / 3 }); }
     else if (winner === 2) sfx.thud();
     const again = h('button.primary', { type: 'button', onclick: () => newGame() }, 'Play again', icon('arrow'));
     const friend = opponent === 'friend';
@@ -254,8 +256,7 @@ export function createDuelView(root: HTMLElement) {
     const dpr = canvas.width / Math.max(1, canvas.clientWidth);
     const { W, s } = geometry();
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    ctx.fillStyle = tok('--board');
-    ctx.fillRect(0, 0, W, W);
+    paintBoard(ctx, 0, 0, W, W);
     drawBoardLines(ctx, W, W, s, 0, 0);
     drawStarPoints(ctx, N, N, s, 0, 0);
     const now = performance.now();

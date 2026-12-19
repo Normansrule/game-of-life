@@ -1,6 +1,7 @@
 import type { Cell } from '../engine/life';
 import { bounds } from '../engine/life';
 import { alpha, tok } from './theme';
+import { drawStones } from './surface';
 
 /** Cells at least this many CSS px wide are drawn as round stones; smaller ones as flat squares. */
 export const STONE_MIN = 6;
@@ -44,6 +45,13 @@ export class CellPainter {
   }
   fill(ctx: CanvasRenderingContext2D, color?: string, shadow = true): void {
     if (!this.pts.length) return;
+    if (this.stones) {
+      // On a real canvas, big enough stones are lit sprites; the SVG exporter keeps flat paths.
+      const { s, pts } = this;
+      const c: number[] = new Array(pts.length);
+      for (let i = 0; i < pts.length; i += 2) { c[i] = pts[i] + s / 2; c[i + 1] = pts[i + 1] + s / 2; }
+      if (drawStones(ctx, c, this.r, colour(color), shadow)) return;
+    }
     if (this.stones && shadow) {
       ctx.fillStyle = alpha('--slate', 0.25);
       this.trace(ctx, this.s * 0.05, this.s * 0.08);

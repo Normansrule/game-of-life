@@ -22,6 +22,11 @@ import { GameBoard } from './gameBoard';
 import { icon } from './icons';
 import * as sfx from './sfx';
 import { onTheme, tok } from './theme';
+import { paintBoard } from './surface';
+import { createArcade } from './arcadeView';
+import { badgeStone, winCard } from './celebrate';
+import { freshBadges, primeBadges, progress } from './progress';
+import { BADGES, earnedIds } from '../engine/badges';
 
 const STORE = 'life-tree:game:v1';
 interface Saved { scores: Record<string, LevelScore>; chapter: number }
@@ -46,8 +51,7 @@ function drawTorus(canvas: HTMLCanvasElement, cells: Uint8Array, N: number) {
   const W = canvas.clientWidth;
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
   const s = W / N;
-  ctx.fillStyle = tok('--board');
-  ctx.fillRect(0, 0, W, W);
+  paintBoard(ctx, 0, 0, W, W);
   ctx.fillStyle = tok('--slate');
   ctx.beginPath();
   const r = s * 0.44;
@@ -94,10 +98,12 @@ export function createGameView(root: HTMLElement) {
   hintText.hidden = true;
   const applyPanel = h('section.panel.game-apply');
 
-  root.append(h('div.game', {},
-    h('header.view-head', {},
-      h('h1', {}, 'Play: learn Life by playing it'),
-      h('p', {}, 'Nine chapters, one idea each, from the rule itself to the edge of chaos. Each one states the idea and its maths, sets levels you can only win by using it, and then shows where the same idea is at work in the world outside the board.')),
+  // ---- modes: the campaign, the arcade, the badge shelf ----
+  type Mode = 'campaign' | 'arcade' | 'badges';
+  let mode: Mode = 'campaign';
+  const arcade = createArcade(() => renderShelf());
+  const shelf = h('section.badge-shelf', { 'aria-label': 'Badges' });
+  const campaign = h('div.game-campaign', {},
     h('div.game-path-row', {}, path, tally),
     h('div.game-layout', {},
       ideaPanel,
@@ -105,7 +111,40 @@ export function createGameView(root: HTMLElement) {
         h('div.game-play-head', {}, levelTabs, hintBtn),
         levelTitle, goal, stage, controls, feedback, hintText,
         h('div.actions', {}, nextBtn)),
-      applyPanel)));
+      applyPanel));
+  const modeBtns = (['campaign', 'arcade', 'badges'] as Mode[]).map((m) => h('button.game-mode', {
+    role: 'tab', 'data-mode': m, onclick: () => setMode(m, true),
+  }, icon(m === 'campaign' ? 'tree' : m === 'arcade' ? 'bolt' : 'star'), h('span', {}, m === 'campaign' ? 'Campaign' : m === 'arcade' ? 'Arcade' : 'Badges'), m === 'badges' ? h('span.game-mode-count') : ''));
+  const modes = h('div.game-modes', { role: 'tablist', 'aria-label': 'Ways to play' }, ...modeBtns);
+
+  root.append(h('div.game', {},
+    h('header.view-head.game-head', {},
+      h('h1', {}, 'Play: learn Life by playing it'),
+      h('p', {}, 'Nine chapters, one idea each, from the rule itself to the edge of chaos. Each one states the idea and its maths, sets levels you can only win by using it, and then shows where the same idea is at work in the world outside the board. Then race the clock in the arcade.')),
+    modes, campaign, arcade.el, shelf));
+
+  function setMode(m: Mode, push = false) {
+    mode = m;
+    campaign.hidden = m !== 'campaign';
+    arcade.el.hidden = m !== 'arcade';
+    shelf.hidden = m !== 'badges';
+    modeBtns.forEach((b) => { const on = b.dataset.mode === m; b.classList.toggle('on', on); b.setAttribute('aria-selected', String(on)); });
+    if (m === 'arcade' && active) arcade.activate(); else arcade.deactivate();
+    if (m === 'badges') renderShelf();
+    const want = m === 'campaign' ? `#play/${CHAPTERS[chapter].id}` : `#play/${m}`;
+    if (push && location.hash !== want) history.replaceState(null, '', want);
+    if (m === 'campaign') requestAnimationFrame(redraw);
+  }
+
+  function renderShelf() {
+    const p = progress();
+    const got = earnedIds(p);
+    (modeBtns[2].querySelector('.game-mode-count') as HTMLElement).textContent = `${got.size}/${BADGES.length}`;
+    if (mode !== 'badges') return;
+    shelf.replaceChildren(
+      h('div.badge-shelf-head', {}, h('h2', {}, 'Badges'), h('p', {}, `${got.size} of ${BADGES.length} earned. Every chapter has one, and so do stars, streaks and arcade scores.`)),
+      h('ul.badge-grid', {}, ...BADGES.map((b) => h(`li${got.has(b.id) ? '.earned' : ''}` as 'li', {}, badgeStone(b, got.has(b.id)), h('b', {}, b.name), h('small', {}, b.how)))));
+  }
 
   function renderPath() {
     path.replaceChildren(...CHAPTERS.map((c, k) => {
@@ -117,7 +156,7 @@ export function createGameView(root: HTMLElement) {
         'aria-current': k === chapter ? 'step' : undefined,
         title: open ? c.title : 'Finish the chapter before to unlock this one',
       }, h('span.game-stone', {}, open ? String(k + 1) : icon('lock')), h('span.game-stop-name', {}, c.title), done(c) ? starRow(st) : '');
-      return h('li', {}, b);
+      return h(done(c) ? 'li.passed' : 'li', {}, b);
     }));
     tally.textContent = `${totalStars()} of ${maxStars} stars`;
   }
@@ -221,10 +260,35 @@ export function createGameView(root: HTMLElement) {
       setTimeout(() => applyPanel.classList.remove('reveal'), 1200);
       feedback.append(h('span.small', {}, ` Chapter complete: see where the idea is used${window.innerWidth < 900 ? ' below' : ''}.`));
     }
+    const all = CHAPTERS.every(done);
+    const kind = all && finished && !wasDone ? 'campaign' : finished && !wasDone ? 'chapter' : 'level';
+    const last = chapter === CHAPTERS.length - 1;
+    const badges = freshBadges();
+    const here = chapter, lvl = level;
+    const showApply = () => applyPanel.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    const actions = kind === 'campaign'
+      ? [{ label: 'Play the arcade', primary: true, icon: 'arrow' as const, run: () => setMode('arcade', true) }, { label: 'See your badges', run: () => setMode('badges', true) }]
+      : kind === 'chapter'
+        ? [...(!last ? [{ label: 'Next chapter', primary: true, icon: 'arrow' as const, run: () => selectChapter(here + 1) }] : []), { label: 'Where the idea is used', run: showApply }]
+        : [...(lvl < c.levels.length - 1 ? [{ label: 'Next level', primary: true, icon: 'arrow' as const, run: () => selectLevel(lvl + 1) }] : []), { label: stars < 3 ? 'Try for three stars' : 'Play it again', run: () => selectLevel(lvl) }, { label: 'Stay here', run: () => {} }];
+    setTimeout(() => {
+      if (!active || mode !== 'campaign' || chapter !== here) return;
+      winCard({
+        kind,
+        title: kind === 'campaign' ? 'Life, understood' : kind === 'chapter' ? c.title : c.levels[lvl].title,
+        message: kind === 'campaign' ? `All nine ideas, from one rule to the edge of chaos: ${totalStars()} of ${maxStars} stars.` : kind === 'chapter' ? `Every level won. The same idea is at work outside the board too: ${c.application.title.charAt(0).toLowerCase()}${c.application.title.slice(1)}.` : message,
+        stars: kind === 'level' ? stars : chapterStars(c.levels.map((_, i) => score(c, i))),
+        badges,
+        actions,
+      });
+    }, 450);
   }
   function lose(message: string) {
     tries++;
     sfx.thud();
+    stage.classList.remove('shake');
+    void stage.offsetWidth;
+    stage.classList.add('shake');
     feedback.className = 'game-feedback bad';
     feedback.replaceChildren(icon('cross'), h('span', {}, message));
     if (tries >= 2 && hintText.hidden) feedback.append(h('span.small.dim', {}, ' Stuck? Try the hint.'));
@@ -568,18 +632,26 @@ export function createGameView(root: HTMLElement) {
 
   function fromHash() {
     const id = location.hash.slice(1).split('/')[1];
+    if (id === 'arcade' || id === 'badges') return chapter;
     const k = CHAPTERS.findIndex((c) => c.id === id);
     return k >= 0 && unlocked(k) ? k : chapter;
   }
   window.addEventListener('hashchange', () => {
     if (!location.hash.startsWith('#play')) return;
+    const id = location.hash.slice(1).split('/')[1];
+    if (id === 'arcade' || id === 'badges') { setMode(id); return; }
+    if (mode !== 'campaign') setMode('campaign');
     const k = fromHash();
     if (k !== chapter) selectChapter(k);
   });
 
+  primeBadges();
+  const firstId = location.hash.slice(1).split('/')[1];
   selectChapter(fromHash());
+  if (firstId === 'arcade' || firstId === 'badges') setMode(firstId, true); else setMode('campaign');
+  renderShelf();
   return {
-    activate() { active = true; requestAnimationFrame(() => { renderPath(); redraw(); }); },
-    deactivate() { active = false; },
+    activate() { active = true; if (mode === 'arcade') arcade.activate(); requestAnimationFrame(() => { renderPath(); redraw(); }); },
+    deactivate() { active = false; arcade.deactivate(); },
   };
 }

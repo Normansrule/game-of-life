@@ -16,6 +16,8 @@ import { icon, setIcon } from './icons';
 import { alpha, onTheme, reducedMotion, tok } from './theme';
 import { CellPainter, drawBoardLines, drawStarPoints } from './thumb';
 import * as sfx from './sfx';
+import { paintBoard } from './surface';
+import { burst } from './celebrate';
 
 const STORE = 'life-tree:puzzles:v1';
 const DIFF_COLOUR: Record<Difficulty, string> = { easy: 'var(--data-pine)', medium: 'var(--data-ochre)', hard: 'var(--data-shu)' };
@@ -201,6 +203,8 @@ export function createPuzzlesView(root: HTMLElement) {
       renderList();
       celebrate = performance.now();
       sfx.chime(first ? 5 : 3);
+      const r = canvas.getBoundingClientRect();
+      burst(first ? 90 : 40, { x: r.left + r.width / 2, y: r.top + r.height / 3 });
     } else if (cells.size) sfx.thud();
     const next = v.ok ? PUZZLES.find((p) => !saved.solved.includes(p.id)) : undefined;
     if (v.ok && isDaily(puzzle)) {
@@ -299,8 +303,7 @@ export function createPuzzlesView(root: HTMLElement) {
     const bx = ox - view.x0 * s, by = oy - view.y0 * s, bw = puzzle.w * s, bh = puzzle.h * s;
     ctx.fillStyle = tok(playing && (bw < W - 1 || bh < H - 1) ? '--board-edge' : '--board');
     ctx.fillRect(0, 0, W, H);
-    ctx.fillStyle = tok('--board');
-    ctx.fillRect(bx, by, bw, bh);
+    paintBoard(ctx, bx, by, bw, bh);
     ctx.save();
     ctx.beginPath();
     ctx.rect(bx, by, bw, bh);

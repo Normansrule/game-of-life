@@ -21,6 +21,7 @@ import { createHomeView } from './ui/homeView';
 import { icon } from './ui/icons';
 import { type Mode, getMode, initTheme, reducedMotion, setMode } from './ui/theme';
 import { onSfx, setSfx, sfxOn, stone as stoneSound } from './ui/sfx';
+import { openPalette, setupPalette } from './ui/palette';
 
 initTheme();
 
@@ -181,3 +182,12 @@ paintSfxBtn();
 
 // The skip link moves focus without changing the hash, which would change the route.
 document.querySelector('.skip')?.addEventListener('click', (e) => { e.preventDefault(); app.focus(); });
+
+// Go to anything: the search button, the More button (the launcher), and the keys.
+setupPalette();
+document.getElementById('search-btn')?.addEventListener('click', () => openPalette());
+document.getElementById('more-btn')?.addEventListener('click', () => openPalette());
+if (/Mac|iPhone|iPad/.test(navigator.platform || navigator.userAgent)) {
+  const k = document.getElementById('search-kbd');
+  if (k) k.textContent = '⌘K';
+}
