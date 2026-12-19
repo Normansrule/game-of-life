@@ -1,5 +1,13 @@
 # Changelog
 
+## 10.4.0
+
+- **Three new applications about order appearing from local rules**, each a live demo backed by a tested model, with the rule, the reasoning and an experiment in its **Why it works** panel:
+  - **Magnets and phase transitions (Ising).** A 100 × 100 grid of spins under Metropolis dynamics. A temperature slider runs from frozen to hot; a chart measured live shows how magnetised the grid settles at each temperature, with the exact critical temperature 2 / ln(1 + √2) marked. **Scramble the spins** shows domains coarsening; **Start fully magnetised** shows a magnet melting when heated.
+  - **Why cooperation survives (spatial prisoner's dilemma).** Nowak and May's game on a grid, in the classic four colours (kept cooperating, kept defecting, and the two switches). A slider sets the temptation to defect: below about 1.8 cooperators keep a majority, near 1.9 they hover around a third forever, above 2 they lose. **One defector** grows a symmetric kaleidoscope. The readout compares every generation with a well-mixed crowd, where cooperation would be extinct.
+  - **Lightning, frost and dendrites (DLA).** Witten and Sander's diffusion-limited aggregation, coloured by the order particles stuck. When the cluster reaches the edge it reports its fractal dimension (about 1.7). A stickiness slider shows slippery particles packing the cluster denser.
+- Nine tests for the new models (147 in total): Onsager's critical temperature, a cold grid staying magnetised and a hot one losing it, cooperators surviving on the grid but not in a crowd, squares only copying their neighbours, one connected cluster, a fractal dimension between a line and a disc, and a Why panel for each new card.
+
 ## 10.3.0
 
 - **Three new practical applications**, each a live demo backed by a tested model:

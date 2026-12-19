@@ -14,6 +14,7 @@ import {
 import { bzDemo, leniaDemo, ringRoadDemo, schellingDemo } from './moreDemos';
 import { fluidDemo, heartDemo, predatorPreyDemo, sandpileDemo, snowflakeDemo } from './physicsDemos';
 import { evacuationDemo, percolationDemo, wavefrontDemo } from './practicalDemos';
+import { cooperationDemo, dlaDemo, isingDemo } from './orderDemos';
 import { WHY } from './appsWhy';
 
 interface App {
@@ -151,6 +152,24 @@ const LIVE: App[] = [
     body: "In 1961 C. Y. Lee needed to route wires across printed circuit boards without crossing other wires. His method is a cellular automaton: release a wave from the start pin, let every free square that touches the wave join it one step later, and number the squares in the order they join. When the wave reaches the target, walk back downhill through the numbers. The route is guaranteed to be as short as possible, it goes round any obstacle, and if no route exists the wave simply stops. Grid routers for chips, robot planners and game pathfinding (where A* is a faster, aimed version of the same wave) all descend from it.",
     demo: wavefrontDemo,
   },
+  {
+    title: 'Magnets and phase transitions (Ising)',
+    field: 'Physics & materials',
+    body: "A magnet is billions of atomic spins, each pointing up or down, and each prefers to agree with its neighbours. Heat jostles them at random. Ernst Ising's 1925 model keeps only those two ingredients, and it is enough to explain why iron stops being a magnet above 770 °C. Below a critical temperature, agreement wins and the spins line up into one huge domain. Above it, heat wins and the spins stay mixed. At the critical point itself there are patches of every size, the signature of a phase transition, the same mathematics as water boiling, alloys ordering and, with a change of words, opinions forming in a population. Lars Onsager solved it exactly in 1944: the critical temperature is 2 / ln(1 + √2).",
+    demo: isingDemo,
+  },
+  {
+    title: "Why cooperation survives (spatial prisoner's dilemma)",
+    field: 'Biology, economics & social science',
+    body: "In the prisoner's dilemma, cheating pays more than cooperating whoever you meet, so in a crowd where everyone meets everyone, cooperators die out. Martin Nowak and Robert May showed in 1992 that putting the players on a grid changes everything. Each square plays its neighbours and then copies whichever neighbour scored best. Cooperators in a clump mostly meet other cooperators and score well together, so the clump holds its ground even though each cooperator on its edge is exploited. Biologists use the same argument for why bacteria share costly enzymes in colonies and why altruism is more common among neighbours and kin.",
+    demo: cooperationDemo,
+  },
+  {
+    title: 'Lightning, frost and dendrites (DLA)',
+    field: 'Physics, chemistry & materials',
+    body: "Diffusion-limited aggregation, introduced by Witten and Sander in 1981, grows a cluster one particle at a time: each particle wanders in at random and sticks where it first touches. The result is a branching fractal that matches lightning and Lichtenberg figures, frost on a window, mineral dendrites in rock, metal deposited by electrolysis (and the dendrites that short-circuit lithium batteries), coral and bacterial colonies starved of food. All of them grow where something has to diffuse in before it can attach.",
+    demo: dlaDemo,
+  },
 ];
 
 const MORE: App[] = [
@@ -198,7 +217,7 @@ export function createAppsView(root: HTMLElement) {
     h(
       'div.apps',
       {},
-      h('header.math-hero', {}, h('h1', {}, 'Where cellular automata are used'), h('p', {}, 'Life itself is a toy, but its core idea (many simple cells, local rules, global behaviour) models a remarkable range of real systems. The first twenty-one are running live in your browser, and each one opens up to show its rule, why that rule adds up to what you see, and an experiment to try. Every demo is a short, readable file: the models are in src/engine/models and src/ui/demos.ts.')),
+      h('header.math-hero', {}, h('h1', {}, 'Where cellular automata are used'), h('p', {}, 'Life itself is a toy, but its core idea (many simple cells, local rules, global behaviour) models a remarkable range of real systems. The first twenty-four are running live in your browser, and each one opens up to show its rule, why that rule adds up to what you see, and an experiment to try. Every demo is a short, readable file: the models are in src/engine/models and src/ui/demos.ts.')),
       h('div.app-grid.live-grid', {}, ...cards),
       h('h2.more-title', {}, 'More applications'),
       h('div.app-grid', {}, ...more),
