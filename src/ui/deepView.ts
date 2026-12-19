@@ -1,13 +1,18 @@
 import katex from 'katex';
 import type { Cell } from '../engine/life';
 import { DeepCore, type DeepRequest, type DeepSnapshot } from '../engine/deepCore';
+import { readPattern } from '../engine/rle';
 import { getPattern, patternCells } from '../engine/patterns';
 import { drawChart } from './chart';
-import { fitCanvas, fmt, h, select, slider, toast } from './dom';
+import { fitCanvas, fmt, h, onFileDrop, select, slider, toast } from './dom';
+import { icon } from './icons';
 import { on } from './bus';
 import { alpha, onTheme, tok } from './theme';
 import { CellPainter, drawBoardLines } from './thumb';
 import { paintBoard } from './surface';
+
+/** A request without the fields every request carries. */
+type Body = DeepRequest extends infer R ? (R extends DeepRequest ? Omit<R, 'id' | 'view' | 'follow'> : never) : never;
 
 const SEEDS = ['gosper', 'simkin', 'switchengine', 'line', 'acorn', 'rabbits', 'rpentomino', 'copperhead', 'glider'];
 
@@ -20,6 +25,10 @@ function genText(g: number): string {
 
 export function createDeepView(root: HTMLElement) {
   let snap: DeepSnapshot | null = null;
+  /** The Macrocell file the universe came from, so Reset can reload it. */
+  let mcText: string | null = null;
+  let pendingMc: string | null = null;
+  let pendingShow: (() => void) | null = null;
   let seed = 'gosper';
   let seedCells: Cell[] = patternCells(seed);
   let active = false;
@@ -55,32 +64,67 @@ export function createDeepView(root: HTMLElement) {
     if (worker) worker.postMessage(req);
     else setTimeout(() => receive((local ??= new DeepCore()).handle(req)), 0);
   }
-  function request(op: 'advance', gens: number): void;
-  function request(op: 'load' | 'view'): void;
-  function request(op: DeepRequest['op'], gens = 0) {
+  function request(body: Body) {
     fitCanvas(canvas);
     const v = { ...view, W: canvas.clientWidth || 800, H: canvas.clientHeight || 600 };
-    const base = { id: nextId++, view: v, follow };
-    if (op === 'load') post({ ...base, op, cells: seedCells });
-    else if (op === 'advance') post({ ...base, op, gens });
-    else post({ ...base, op });
+    post({ ...body, id: nextId++, view: v, follow } as DeepRequest);
   }
   /** Ask for fresh squares after a pan or zoom, once the engine is free. */
   function refresh() {
     if (busy) wantView = true;
-    else request('view');
+    else request({ op: 'view' });
   }
   function receive(s: DeepSnapshot) {
     if (s.id < epoch) return;
     busy = false;
     snap = s;
+    if (s.error) toast(s.error);
+    if (s.op === 'save' && s.text) download(s.text);
+    if (s.op === 'macrocell' && !s.error) { history.length = 0; mcText = pendingMc ?? mcText; pendingShow?.(); }
+    pendingMc = null;
+    pendingShow = null;
     if (follow) Object.assign(view, { cx: s.view.cx, cy: s.view.cy, cellPx: s.view.cellPx });
-    if (s.op !== 'view') {
+    if (s.op !== 'view' && s.op !== 'save' && !s.error) {
       history.push({ g: s.generation, p: s.population });
       if (history.length > 400) history.splice(1, 1);
     }
     updateStats();
-    if (wantView) { wantView = false; request('view'); }
+    if (wantView) { wantView = false; request({ op: 'view' }); }
+  }
+  function download(text: string) {
+    const a = h('a', { href: URL.createObjectURL(new Blob([text], { type: 'text/plain' })), download: `life-tree-gen-${gen()}.mc` });
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+    toast(`Saved ${fmt(Math.round(text.length / 1024))} KB as a Macrocell file`);
+  }
+  /** Open a pattern file: Macrocell goes straight into the quadtree, RLE and plaintext become cells. */
+  async function openFile(file: File) {
+    const text = await file.text();
+    openText(text, file.name);
+  }
+  function openText(text: string, name: string) {
+    if (busy && worker) { worker.terminate(); startWorker(); busy = false; }
+    epoch = nextId;
+    playing = false;
+    playBtn.textContent = 'Play';
+    follow = true;
+    const showFile = () => { fileOpt.textContent = `From a file: ${name}`; patternSel.value = 'file'; };
+    if (/^\[M2\]/.test(text)) {
+      pendingMc = text;
+      pendingShow = showFile;
+      request({ op: 'macrocell', text });
+      return;
+    }
+    try {
+      const cells = readPattern(text);
+      if (!cells.length) return toast('No live cells in that file');
+      seedCells = cells;
+      mcText = null;
+      showFile();
+      reset();
+    } catch (e) {
+      toast((e as Error).message);
+    }
   }
   /** Generation of the latest snapshot. */
   const gen = () => snap?.generation ?? 0;
@@ -105,13 +149,17 @@ export function createDeepView(root: HTMLElement) {
     [...SEEDS.map((id) => ({ value: id, label: getPattern(id)!.name })), { value: 'custom', label: 'From the simulator' }],
     seed,
     (v) => {
-      if (v === 'custom') return;
+      if (v === 'custom' || v === 'file') return;
       seed = v;
       seedCells = patternCells(v);
+      mcText = null;
       reset();
     },
   );
   patternSel.setAttribute('aria-label', 'Starting pattern');
+  const fileOpt = h('option', { value: 'file', hidden: true }, 'From a file');
+  patternSel.append(fileOpt);
+  const fileInput = h('input', { type: 'file', accept: '.mc,.rle,.cells,.txt,.lif', hidden: true, onchange: () => { const f = fileInput.files?.[0]; if (f) void openFile(f); fileInput.value = ''; } }) as HTMLInputElement;
   const controls = h(
     'div.controls',
     {},
@@ -122,6 +170,9 @@ export function createDeepView(root: HTMLElement) {
     h('button', { onclick: () => { const t = 2 ** +jumpSel.value; if (t > gen()) run(t - gen()); else toast('Already past that generation'); } }, 'Go'),
     playBtn,
     h('button', { onclick: reset }, 'Reset'),
+    h('button', { onclick: () => fileInput.click(), title: 'Macrocell (.mc), RLE or plaintext. You can also drop a file on the board.' }, icon('upload'), 'Open file'),
+    h('button', { onclick: () => whenFree(() => request({ op: 'save' })), title: 'Save the whole universe as a Macrocell file, which Golly can open' }, icon('download'), 'Save .mc'),
+    fileInput,
   );
 
   const info = h('div.prose.small', {
@@ -135,15 +186,15 @@ export function createDeepView(root: HTMLElement) {
     h(
       'div.lineage',
       {},
-      h('div.lineage-main', {}, controls, h('div.tree-wrap', {}, canvas, h('div.tree-help', {}, 'Scroll to zoom · drag to pan · F toggles follow'))),
+      h('div.lineage-main', {}, controls, h('div.tree-wrap', {}, canvas, h('div.tree-help', {}, 'Scroll to zoom · drag to pan · F toggles follow · drop a .mc or .rle file here'))),
       h(
         'div.side',
         {},
-        h('section.panel', {}, h('h3', {}, 'Deep time'), h('div.stats.two', {},
+        h('section.panel', {}, h('h2', {}, 'Deep time'), h('div.stats.two', {},
           stat('Generation', statEls.gen), stat('Population', statEls.pop), stat('Extent', statEls.size),
           stat('Tree level', statEls.level), stat('Unique nodes', statEls.nodes), stat('Cache hit rate', statEls.hit), stat('Last jump', statEls.ms)), stepCtl.el),
-        h('section.panel', {}, h('h3', {}, 'Population vs generation (log–log)'), chart),
-        h('section.panel', {}, h('h3', {}, 'How it works'), info),
+        h('section.panel', {}, h('h2', {}, 'Population vs generation (log–log)'), chart),
+        h('section.panel', {}, h('h2', {}, 'How it works'), info),
       ),
     ),
   );
@@ -163,11 +214,12 @@ export function createDeepView(root: HTMLElement) {
     playing = false;
     playBtn.textContent = 'Play';
     follow = true;
-    request('load');
+    if (mcText) request({ op: 'macrocell', text: mcText });
+    else request({ op: 'load', cells: seedCells });
   }
 
   function run(gens: number) {
-    whenFree(() => request('advance', gens));
+    whenFree(() => request({ op: 'advance', gens }));
   }
 
   function fitView() {
@@ -273,8 +325,15 @@ export function createDeepView(root: HTMLElement) {
   window.addEventListener('resize', () => { dirty = true; if (active) refresh(); });
   onTheme(() => { updateStats(); dirty = true; });
 
+  onFileDrop(canvas, (f) => void openFile(f));
+  on('deep:file', ({ text, name }) => {
+    if (!worker && !local) startWorker();
+    openText(text, name);
+  });
+
   on('deep:load', ({ cells }) => {
     seedCells = cells;
+    mcText = null;
     patternSel.value = 'custom';
     reset();
   });
@@ -285,7 +344,7 @@ export function createDeepView(root: HTMLElement) {
     if (!active) return;
     if (playing && !busy && now - lastStep > 50) {
       lastStep = now;
-      request('advance', 2 ** stepExp);
+      request({ op: 'advance', gens: 2 ** stepExp });
     }
     if (busy && now - busySince > 400) dirty = true;
     if (dirty) {

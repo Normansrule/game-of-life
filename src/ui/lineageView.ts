@@ -127,10 +127,10 @@ export function createLineageView(root: HTMLElement) {
   const side = h(
     'div.side.lineage-side',
     {},
-    h('section.panel', {}, h('h3', {}, 'Playback'), preview, h('div.row', {}, playBtn, scrub, genLabel), popChart, openBtn),
-    h('section.panel', {}, h('h3', {}, 'Selected branch'), info),
-    h('section.panel', {}, h('h3', {}, 'Summary'), summary),
-    h('section.panel', {}, h('h3', {}, 'Final census'), census),
+    h('section.panel', {}, h('h2', {}, 'Playback'), preview, h('div.row', {}, playBtn, scrub, genLabel), popChart, openBtn),
+    h('section.panel', {}, h('h2', {}, 'Selected branch'), info),
+    h('section.panel', {}, h('h2', {}, 'Summary'), summary),
+    h('section.panel', {}, h('h2', {}, 'Final census'), census),
   );
   const controls = h(
     'div.controls',

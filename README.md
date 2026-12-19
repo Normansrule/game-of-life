@@ -161,11 +161,11 @@ flowchart LR
 <!-- progress:start -->
 ![Progress by area](docs/media/progress.svg)
 
-**47 of 52 roadmap items done (90%).** Generated from the checklist below by `npm run progress`.
+**48 of 53 roadmap items done (91%).** Generated from the checklist below by `npm run progress`.
 
 | Area | Progress | Done | Up next |
 | --- | --- | --- | --- |
-| Simulator | ▰▰▰▰▰▰▰▰▰▱ 88% | 7 / 8 | Load patterns straight from LifeWiki |
+| Simulator | ▰▰▰▰▰▰▰▰▰▱ 89% | 8 / 9 | Load patterns straight from LifeWiki |
 | Trees and time | ▰▰▰▰▰▰▰▰▰▰ 100% | 7 / 7 | all done |
 | Math | ▰▰▰▰▰▰▰▰▰▰ 100% | 9 / 9 | all done |
 | Applications | ▰▰▰▰▰▰▰▰▱▱ 75% | 3 / 4 | Neural cellular automata that regrow an image |
@@ -200,6 +200,7 @@ timeline
   v9.1 : Synthesis, building with gliders
   v10.0 : Arcade, badges, wood and lit stones, go to anything
   v10.1 : Deep time in a worker, an accessibility pass
+  v10.2 : Bring your own patterns: files, paste, LifeWiki, Macrocell
 ```
 
 Full details in [CHANGELOG.md](CHANGELOG.md).
@@ -217,6 +218,7 @@ Tick a box here and run `npm run progress` to redraw the bars above. CI fails if
 - [x] PNG screenshots and WebM video recording
 - [x] Share a pattern as a link
 - [x] Field guide: a card for every pattern, with facts measured by the engine
+- [x] Open, drop or paste pattern files, Golly Macrocell (.mc) included
 - [ ] Load patterns straight from LifeWiki
 
 #### Trees and time
@@ -290,6 +292,7 @@ The game is covered [above](#play-learn-it-by-playing). Here is every other view
 - Wrapped or bounded worlds from 64 to 1,024 lines across, plus random and symmetric soups.
 - Live statistics: population, births, deaths, density and speed. It also spots when a pattern goes still, oscillates (and with what period) or dies out.
 - **RLE (run-length encoded) and plaintext import and export**, PNG screenshots and WebM **video recording**.
+- **Bring your own patterns.** Drop a `.rle` or `.cells` file on the board, open one with **Open file**, or press Ctrl V (⌘V) on the board to paste one. Type a name under **From LifeWiki** to fetch it from LifeWiki's pattern collection (`conwaylife.com/patterns/<name>.rle`). If the browser can't reach LifeWiki, the app links to the file so you can copy and paste it. Golly Macrocell files open in Deep time.
 - **Board links.** The link button copies an address with the pattern, its rule and its name inside it, such as `#sim/b3s23/bo$2bo$3o!/Glider`. Opening it shows that board, paused, so the person you sent it to sees the pattern before it runs. On a phone it opens the share sheet. Nothing is uploaded: the whole pattern is in the link, up to about 4,000 characters of RLE.
 - **Listen to the board** (L). Each generation, the newborn stones on screen play soft notes on a pentatonic scale: low on the left of the screen, high on the right, louder where more are born. A glider walks up or down the scale, a glider gun keeps a beat and a random soup shimmers. Only what you can see is heard, so zooming in on one corner isolates it.
 
@@ -324,6 +327,8 @@ Every live cell at every generation becomes a Go stone, with time running upward
 A from-scratch implementation of Gosper's **Hashlife** algorithm: a hash-consed quadtree with memoised futures. Jump a glider gun to generation 2³² (4,294,967,296) in milliseconds, double the generation with one click, watch population against generation on a log–log chart, and see the tree level, unique node count and cache hit rate live. It is tested cell for cell against the direct engine.
 
 The universe lives in a Web Worker. The page only ever receives the squares that are on screen, down to about one pixel each and never more than 75,000 of them, so a jump to 2^50 generations keeps the page animating, panning and zooming redraw the last view at once while a sharper one is prepared, and **Reset** abandons a jump that is taking too long.
+
+**Open file** (or dropping a file on the board) reads Golly's **Macrocell** format straight into the quadtree, so patterns far too big for any list of cells open in a moment. **Save .mc** writes the whole universe back out, at any generation, as a Macrocell file that Golly can open. Repeated squares are written once, so a Gosper gun at generation 65,536 (10,964 stones) saves to 4 KB.
 
 ![Hashlife jumping a pattern ahead, doubling the generation each time](docs/media/deep.gif)
 
@@ -541,7 +546,8 @@ src/
   engine/          pure TypeScript, no DOM, fully unit tested
     life.ts        grid engine (wrapped or bounded), ages and trails, sparse evolver
     rules.ts       B/S rule parsing and presets
-    rle.ts         RLE + plaintext pattern formats
+    rle.ts         RLE + plaintext pattern formats, LifeWiki file names
+    macrocell.ts   Golly's Macrocell format, read into and written from Hashlife
     share.ts       board links: a pattern and its rule packed into the URL
     patterns.ts    pattern library and the 8 symmetries of the square
     objects.ts     object detection, canonical forms, period / speed detection

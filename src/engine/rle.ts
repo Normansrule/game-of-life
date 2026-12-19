@@ -141,3 +141,33 @@ export function parsePlaintext(text: string): Cell[] {
     });
   return cells;
 }
+
+/** True when the text looks like RLE rather than a plaintext picture. */
+export function looksLikeRLE(text: string): boolean {
+  return /^\s*(#|x\s*=)/m.test(text) || (/[bo$!]/.test(text.replace(/\s/g, '')) && !/[O*.]/.test(text));
+}
+
+/** Read a pattern in either format: RLE (with its name and rule) or plaintext. */
+export function readPatternText(text: string): { cells: Cell[]; name?: string; rule?: string } {
+  if (looksLikeRLE(text)) {
+    const r = parseRLE(text);
+    return { cells: r.cells, name: r.name, rule: r.rule };
+  }
+  return { cells: parsePlaintext(text) };
+}
+
+/** Just the cells of an RLE or plaintext pattern. */
+export function readPattern(text: string): Cell[] {
+  return readPatternText(text).cells;
+}
+
+/**
+ * LifeWiki keeps every pattern in its collection at
+ * conwaylife.com/patterns/<name>.rle, where the name is the pattern's name in
+ * lower case with everything but letters and digits left out
+ * ("Sir Robin" -> sirrobin.rle, "Gosper glider gun" -> gosperglidergun.rle).
+ */
+export function lifeWikiUrl(name: string): string {
+  const slug = name.trim().toLowerCase().replace(/\.rle$/, '').replace(/[^a-z0-9]/g, '');
+  return `https://conwaylife.com/patterns/${slug}.rle`;
+}

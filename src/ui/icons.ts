@@ -26,6 +26,7 @@ const PATHS: Record<string, string> = {
   forward: '<path d="M4.5 6v12l7-6zM12.5 6v12l7-6z" fill="currentColor" stroke="none"/>',
   rewind: '<path d="M4.5 12a7.5 7.5 0 1 0 2.2-5.3"/><path d="M4.5 4.5v3.5H8"/><path d="M12 8.5V12l2.5 1.5"/>',
   download: '<path d="M12 4.5v10M7.5 10.5L12 15l4.5-4.5"/><path d="M5 19.5h14"/>',
+  upload: '<path d="M12 15V5M7.5 9.5L12 5l4.5 4.5"/><path d="M5 19.5h14"/>',
   check: '<path d="M5 12.5l4.5 4.5L19 7.5"/>',
   cross: '<path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/>',
   sun: '<circle cx="12" cy="12" r="4"/><path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6l1.4 1.4M17 17l1.4 1.4M5.6 18.4L7 17M17 7l1.4-1.4"/>',

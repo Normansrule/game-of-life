@@ -85,9 +85,9 @@ export function createBasinView(root: HTMLElement) {
       h(
         'div.side',
         {},
-        h('section.panel', {}, h('h3', {}, 'State space'), statsEl),
-        h('section.panel', {}, h('h3', {}, 'Hovered state'), stateEl),
-        h('section.panel', {}, h('h3', {}, 'Basins of attraction'), h('p.blurb', {}, 'Grouped when they have the same size, cycle and depth (usually translated or rotated copies of each other). Click one to open it.'), listEl),
+        h('section.panel', {}, h('h2', {}, 'State space'), statsEl),
+        h('section.panel', {}, h('h2', {}, 'Hovered state'), stateEl),
+        h('section.panel', {}, h('h2', {}, 'Basins of attraction'), h('p.blurb', {}, 'Grouped when they have the same size, cycle and depth (usually translated or rotated copies of each other). Click one to open it.'), listEl),
       ),
     ),
   );

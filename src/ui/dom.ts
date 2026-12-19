@@ -80,3 +80,17 @@ export function toast(msg: string): void {
 export function readVar(name: string): string {
   return getComputedStyle(document.documentElement).getPropertyValue(name).trim();
 }
+
+/** Accept a file dropped on `el`, outlining it while a file is dragged over. */
+export function onFileDrop(el: HTMLElement, fn: (file: File) => void): void {
+  const hasFile = (e: DragEvent) => [...(e.dataTransfer?.types ?? [])].includes('Files');
+  el.addEventListener('dragover', (e) => { if (!hasFile(e)) return; e.preventDefault(); e.dataTransfer!.dropEffect = 'copy'; el.classList.add('drop-target'); });
+  el.addEventListener('dragleave', () => el.classList.remove('drop-target'));
+  el.addEventListener('drop', (e) => {
+    el.classList.remove('drop-target');
+    const f = e.dataTransfer?.files?.[0];
+    if (!f) return;
+    e.preventDefault();
+    fn(f);
+  });
+}
