@@ -53,7 +53,7 @@ export function createSpacetimeView(root: HTMLElement) {
   const canvas = h('canvas.space-canvas');
   const countEl = h('span.readout');
   const genEl = h('span.readout');
-  const scrub = h('input.scrub', { type: 'range', min: 0, max: 150, value: 0, step: 1 }) as HTMLInputElement;
+  const scrub = h('input.scrub', { type: 'range', min: 0, max: 150, value: 0, step: 1, 'aria-label': 'Generation' }) as HTMLInputElement;
   scrub.addEventListener('input', () => {
     reveal = +scrub.value;
     playing = false;
@@ -67,6 +67,7 @@ export function createSpacetimeView(root: HTMLElement) {
       build();
     },
   );
+  patternSel.setAttribute('aria-label', 'Starting pattern');
   const controls = h(
     'div.controls',
     {},

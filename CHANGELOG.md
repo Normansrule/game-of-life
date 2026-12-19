@@ -1,5 +1,18 @@
 # Changelog
 
+## 10.1.0
+
+- **Deep time runs in the background.** Hashlife now lives in a Web Worker. A jump to 2^50 generations no longer freezes the page: the board keeps animating and shows *Computing…* while it works, and **Reset** abandons a jump that is taking too long. The worker sends only the squares that are on screen, down to about a pixel each and never more than 75,000, so a pan or zoom redraws the last view at once and a sharper one follows.
+- **An accessibility pass.** Every view was checked with axe-core in both modes, on a desktop and a phone, and every violation fixed:
+  - every view has a top-level heading, and section headings no longer skip levels;
+  - every drop-down and timeline slider has a name;
+  - wide equations and the chapter formula can be reached and scrolled from the keyboard;
+  - the search window is a proper combobox and listbox, says nothing is selected when nothing matches, and Esc closes it even after typing (before, the first Esc only cleared the text);
+  - the arcade's lives are read out as "2 of 3 lives left";
+  - the badge counts, unearned badges and search hints now meet 4.5:1 contrast.
+- **Phone polish.** The Campaign, Arcade and Badges tabs share the width on a phone instead of cutting off the badge count.
+- Four tests for the Deep time engine (124 in total).
+
 ## 10.0.0
 
 - **An arcade.** Play has a second way to play: quick-fire questions about the rule against the clock. Pick which of four boards comes next, say whether the ringed stone survives or is born, count the stones in the next generation, and call where a pattern ends up (dies out, settles, keeps blinking or flies away). Questions are generated from a seed and every answer is worked out by running the engine, so nothing is typed in by hand. The wrong boards are the mistakes people make when they learn the rule: forgetting deaths, forgetting births, running two generations, or one stone out. Three right in a row raises a multiplier up to five times, quicker answers score more, the clock gets shorter as the run goes on, and three misses end the run. After a fate question the board plays out, so you see the answer as well as read it. **Today's run** asks everyone the same questions that day, and **Copy result** gives a line of black and white stones for right and wrong. Keys 1 to 4 answer. `#play/arcade` opens it.

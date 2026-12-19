@@ -52,6 +52,7 @@ export function createAtlasView(root: HTMLElement) {
     set,
     (v) => { set = v; build(); },
   );
+  setSel.setAttribute('aria-label', 'Rule set');
 
   root.append(
     h('div.atlas', {},

@@ -61,6 +61,7 @@ export function createLineageView(root: HTMLElement) {
       build();
     },
   );
+  seedSel.setAttribute('aria-label', 'Starting pattern');
   const genSel = select(
     ['500', '1000', '2500', '6000'].map((v) => ({ value: v, label: `${v} gens max` })),
     String(maxGen),
@@ -69,6 +70,7 @@ export function createLineageView(root: HTMLElement) {
       build();
     },
   );
+  genSel.setAttribute('aria-label', 'Generations');
   const modeSel = select(
     [
       { value: 'tree', label: 'Tree (grows upward)' },
@@ -81,6 +83,7 @@ export function createLineageView(root: HTMLElement) {
       resetCam();
     },
   );
+  modeSel.setAttribute('aria-label', 'Tree mode');
   const scaleSel = select(
     [
       { value: 'linear', label: 'Linear time' },
@@ -90,13 +93,14 @@ export function createLineageView(root: HTMLElement) {
     scale,
     (v) => (scale = v as Scale),
   );
+  scaleSel.setAttribute('aria-label', 'Scale');
   const progress = h('div.progress', {}, h('div.bar'));
   const treeCanvas = h('canvas.tree-canvas');
   const tooltip = h('div.tree-tip');
   const treeWrap = h('div.tree-wrap', {}, treeCanvas, tooltip, progress, h('div.tree-help', {}, 'Scroll to zoom · drag to pan · click a branch to trace its family'));
 
   const preview = h('canvas.preview');
-  const scrub = h('input.scrub', { type: 'range', min: 0, max: 0, value: 0, step: 1 }) as HTMLInputElement;
+  const scrub = h('input.scrub', { type: 'range', min: 0, max: 0, value: 0, step: 1, 'aria-label': 'Generation' }) as HTMLInputElement;
   scrub.addEventListener('input', () => {
     gen = +scrub.value;
     playing = false;
@@ -121,7 +125,7 @@ export function createLineageView(root: HTMLElement) {
   }, 'Open this generation in the simulator');
 
   const side = h(
-    'aside.side.lineage-side',
+    'div.side.lineage-side',
     {},
     h('section.panel', {}, h('h3', {}, 'Playback'), preview, h('div.row', {}, playBtn, scrub, genLabel), popChart, openBtn),
     h('section.panel', {}, h('h3', {}, 'Selected branch'), info),

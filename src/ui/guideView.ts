@@ -125,7 +125,7 @@ export function createGuideView(root: HTMLElement) {
       canvas,
       h('div.guide-body', {},
         h('div.guide-head', {},
-          h('h3', {}, def.name),
+          h('h2', {}, def.name),
           h('span.guide-chip', { style: `--c: var(${CAT_COLOUR[def.category]})` }, def.category)),
         h('p.guide-desc', {}, def.description),
         facts,

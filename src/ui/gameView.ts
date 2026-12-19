@@ -166,7 +166,7 @@ export function createGameView(root: HTMLElement) {
       h('p.kicker', {}, `Chapter ${chapter + 1} of ${CHAPTERS.length} · ${c.play}`),
       h('h2', {}, c.title),
       h('p.game-idea-text', {}, c.idea),
-      h('div.game-formula', { html: tex(c.formula) }),
+      h('div.game-formula', { tabindex: '0', html: tex(c.formula) }),
       h('p.small.dim', {}, c.formulaNote));
   }
 

@@ -86,8 +86,8 @@ let dlg: HTMLDialogElement | null = null;
 export function openPalette(initial = '') {
   if (dlg?.open) { dlg.querySelector('input')?.focus(); return; }
   const all = items();
-  const input = h('input.pal-input', { type: 'search', placeholder: 'Search views, chapters, patterns, recipes, maths', 'aria-label': 'Search', autocomplete: 'off', spellcheck: 'false', 'aria-controls': 'pal-list' });
-  const list = h('div#pal-list.pal-list', { role: 'listbox', 'aria-label': 'Results' });
+  const input = h('input.pal-input', { type: 'search', placeholder: 'Search views, chapters, patterns, recipes, maths', 'aria-label': 'Search', autocomplete: 'off', spellcheck: 'false', role: 'combobox', 'aria-expanded': 'true', 'aria-autocomplete': 'list', 'aria-controls': 'pal-list' });
+  const list = h('div#pal-list.pal-list', { role: 'listbox', 'aria-label': 'Results', tabindex: '-1' });
   let shown: Item[] = [];
   let sel = 0;
   const d = h('dialog.palette', { 'aria-label': 'Go to anything' },
@@ -107,12 +107,13 @@ export function openPalette(initial = '') {
   function render() {
     const q = input.value.trim().toLowerCase();
     sel = 0;
+    list.setAttribute('role', 'listbox');
     if (!q) {
       // The launcher: every view as a card, in groups.
       shown = all.filter((i) => i.kind === 'View');
       const groups = [...new Set(VIEWS.map((v) => v.group))];
       let n = 0;
-      list.replaceChildren(...groups.map((g) => h('section.pal-group', {}, h('h3', {}, g), h('div.pal-cards', {}, ...VIEWS.filter((v) => v.group === g).map((v) => {
+      list.replaceChildren(...groups.map((g) => h('section.pal-group', { role: 'group', 'aria-label': g }, h('h3', { 'aria-hidden': 'true' }, g), h('div.pal-cards', { role: 'presentation' }, ...VIEWS.filter((v) => v.group === g).map((v) => {
         const it = shown.find((x) => x.title === v.name)!;
         const cv = h('canvas.pal-thumb', { 'aria-hidden': 'true' });
         const el = h('div.pal-card', { role: 'option', id: `pal-${n}`, 'data-i': String(n++), onclick: () => choose(it), onmousemove: () => { sel = shown.indexOf(it); mark(); } },
@@ -129,7 +130,7 @@ export function openPalette(initial = '') {
     }
     shown = all.map((it) => ({ it, s: score(q, it.title, `${it.sub} ${it.words} ${it.kind}`) }))
       .filter((x) => x.s > 0).sort((a, b) => b.s - a.s).slice(0, 40).map((x) => x.it);
-    if (!shown.length) { list.replaceChildren(h('p.pal-empty', {}, `Nothing called "${input.value.trim()}". Try a pattern name like glider, or a word like gliders or chaos.`)); return; }
+    if (!shown.length) { list.removeAttribute('role'); input.removeAttribute('aria-activedescendant'); list.replaceChildren(h('p.pal-empty', {}, `Nothing called "${input.value.trim()}". Try a pattern name like glider, or a word like gliders or chaos.`)); return; }
     list.replaceChildren(...shown.map((it, i) => {
       const row = h('div.pal-row', { role: 'option', id: `pal-${i}`, onclick: () => choose(it), onmousemove: () => { if (sel !== i) { sel = i; mark(); } } },
         h('span.pal-kind', {}, it.kind), h('span.pal-text', {}, h('b', {}, it.title), h('small', {}, it.sub)), icon('arrow'));
@@ -147,6 +148,8 @@ export function openPalette(initial = '') {
     else if (cards && e.key === 'ArrowRight' && input.selectionStart === input.value.length) { e.preventDefault(); sel = Math.min(shown.length - 1, sel + 1); mark(); }
     else if (cards && e.key === 'ArrowLeft' && !input.value) { e.preventDefault(); sel = Math.max(0, sel - 1); mark(); }
     else if (e.key === 'Enter' && shown[sel]) { e.preventDefault(); choose(shown[sel]); }
+    // A search field clears itself on Escape; here Escape should close the window.
+    else if (e.key === 'Escape') { e.preventDefault(); d.close(); }
   });
   d.addEventListener('click', (e) => { if (e.target === d) d.close(); });
   d.addEventListener('close', () => { d.remove(); if (dlg === d) dlg = null; });

@@ -61,7 +61,7 @@ export function createAncestorsView(root: HTMLElement) {
       h('p', {}, 'Life is easy to run forwards and hard to run backwards. A pattern can have thousands of possible parents, or none at all. Draw a pattern (or pick one), and the search finds every pattern in a box around it that turns into exactly that pattern one generation later. Click a parent to find its parents in turn, and the tree grows back in time, right to left.')),
     h('div.anc-layout', {},
       h('section.panel.anc-input', {},
-        h('h3', {}, 'The present'),
+        h('h2', {}, 'The present'),
         editor,
         h('div.fig-controls', {}, ...PRESETS.map((p) => h('button.small', { onclick: () => load(p.cells()) }, p.label)),
           h('button.small', { onclick: () => load([]) }, 'Clear')),
@@ -69,7 +69,7 @@ export function createAncestorsView(root: HTMLElement) {
         h('div.fig-controls', {}, findBtn, rewindBtn),
         status,
         h('p.small.dim', {}, 'Parents are listed smallest first. "None in the box" does not prove a pattern is a Garden of Eden: a parent might need live cells further out. It does prove there is no parent of that size.')),
-      h('section.panel.anc-tree-panel', {}, h('div.panel-head', {}, h('h3', {}, 'Family tree (time runs right to left)'), saveBtn), treeWrap))));
+      h('section.panel.anc-tree-panel', {}, h('div.panel-head', {}, h('h2', {}, 'Family tree (time runs right to left)'), saveBtn), treeWrap))));
 
   // ---- editor ----
   const current = (): Cell[] => [...cells].map((k) => k.split(',').map(Number) as Cell);

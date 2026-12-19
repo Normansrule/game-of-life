@@ -67,7 +67,7 @@ export function createArcade(onRecord: () => void) {
 
   const hud = h('div.arcade-hud');
   const timer = h('div.arcade-timer', { role: 'presentation' }, h('i'));
-  const prompt = h('h3.arcade-prompt', { 'aria-live': 'polite' });
+  const prompt = h('h2.arcade-prompt', { 'aria-live': 'polite' });
   const boardCv = h('canvas.arcade-board', { role: 'img' });
   const options = h('div.arcade-options');
   const feedback = h('div.arcade-feedback', { 'aria-live': 'polite' });
@@ -79,7 +79,7 @@ export function createArcade(onRecord: () => void) {
       h('div.arcade-score', {}, h('small', {}, daily ? `Today's run` : 'Score'), h(`b${pop ? '.bump' : ''}` as 'b', {}, run.score.toLocaleString('en-GB'))),
       h(`div.arcade-mult.x${m}`, { title: 'Three right in a row raises the multiplier' }, `×${m}`),
       h('div.arcade-streak', {}, h('small', {}, 'Streak'), h('b', {}, String(run.streak))),
-      h('div.arcade-lives', { 'aria-label': `${run.lives} of ${LIVES} lives left` }, ...Array.from({ length: LIVES }, (_, i) => h(`i${i < run.lives ? '.on' : ''}`))));
+      h('div.arcade-lives', { role: 'img', 'aria-label': `${run.lives} of ${LIVES} lives left` }, ...Array.from({ length: LIVES }, (_, i) => h(`i${i < run.lives ? '.on' : ''}`))));
   }
 
   function intro() {

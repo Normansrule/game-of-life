@@ -21,7 +21,7 @@ import { createHomeView } from './ui/homeView';
 import { icon } from './ui/icons';
 import { type Mode, getMode, initTheme, reducedMotion, setMode } from './ui/theme';
 import { onSfx, setSfx, sfxOn, stone as stoneSound } from './ui/sfx';
-import { openPalette, setupPalette } from './ui/palette';
+import { VIEWS, openPalette, setupPalette } from './ui/palette';
 
 initTheme();
 
@@ -71,6 +71,9 @@ function ensure(route: string) {
         h('div.actions', {}, h('button.primary', { onclick: () => location.reload() }, 'Reload'), h('button', { onclick: () => { location.hash = 'sim'; } }, 'Open the board')))));
       view = { activate() {}, deactivate() {} };
     }
+    // Every view gets a top-level heading for screen readers, even the ones
+    // whose design has no visible title (the board, Deep time, Lineage...).
+    if (!el.querySelector('h1')) el.prepend(h('h1.sr', {}, VIEWS.find((x) => x.route === route)?.name ?? 'Life Tree'));
     v = { el, view };
     views.set(route, v);
   }

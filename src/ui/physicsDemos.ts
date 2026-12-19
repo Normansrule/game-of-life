@@ -416,6 +416,7 @@ export function snowflakeDemo(): Demo {
     gammaCtl.input.value = String(gamma);
     gammaCtl.input.dispatchEvent(new Event('input'));
   });
+  presetSel.setAttribute('aria-label', 'Snowflake preset');
   const el = h('div', {}, canvas, h('div.fig-controls', {},
     h('label', {}, 'Preset ', presetSel), betaCtl.el, gammaCtl.el,
     h('button', { onclick: restart }, 'Grow again'), label));
