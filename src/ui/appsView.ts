@@ -15,6 +15,7 @@ import { bzDemo, leniaDemo, ringRoadDemo, schellingDemo } from './moreDemos';
 import { fluidDemo, heartDemo, predatorPreyDemo, sandpileDemo, snowflakeDemo } from './physicsDemos';
 import { evacuationDemo, percolationDemo, wavefrontDemo } from './practicalDemos';
 import { cooperationDemo, dlaDemo, isingDemo } from './orderDemos';
+import { firefliesDemo, toomDemo, voterDemo } from './agreementDemos';
 import { WHY } from './appsWhy';
 
 interface App {
@@ -170,6 +171,24 @@ const LIVE: App[] = [
     body: "Diffusion-limited aggregation, introduced by Witten and Sander in 1981, grows a cluster one particle at a time: each particle wanders in at random and sticks where it first touches. The result is a branching fractal that matches lightning and Lichtenberg figures, frost on a window, mineral dendrites in rock, metal deposited by electrolysis (and the dendrites that short-circuit lithium batteries), coral and bacterial colonies starved of food. All of them grow where something has to diffuse in before it can attach.",
     demo: dlaDemo,
   },
+  {
+    title: 'Fireflies that flash together',
+    field: 'Biology, physics & engineering',
+    body: "In parts of Southeast Asia and the Great Smoky Mountains, thousands of fireflies flash in unison with no leader. Renato Mirollo and Steven Strogatz showed in 1990 why: each firefly is an oscillator that flashes when its charge fills up, and seeing a neighbour flash tops up its charge a little. That small, purely local nudge is enough to pull a whole swarm into step. The same mathematics describes pacemaker cells in the heart firing as one, neurons bursting together, crickets chirping in time, and the clocks of wireless sensor networks synchronising without a central time server.",
+    demo: firefliesDemo,
+  },
+  {
+    title: "Reliable memory from unreliable parts (Toom's rule)",
+    field: 'Computer science & engineering',
+    body: "Can a machine built entirely from faulty parts remember anything? Andrei Toom proved in 1980 that it can. Store one bit in every cell of a grid, let noise flip cells at random, and let each cell vote with just two of its neighbours: north and east. Any island of errors gets eaten from one corner and disappears, so the bit survives indefinitely even when the noise always pushes the same way. The more obvious, symmetric vote fails. This result underpins the theory of fault-tolerant computing, the question of how chips, DNA and, perhaps one day, quantum computers can hold information reliably while their parts keep failing.",
+    demo: toomDemo,
+  },
+  {
+    title: 'Opinions, imitation and the stubborn few (voter model)',
+    field: 'Sociology, ecology & population genetics',
+    body: "In the voter model, introduced by Clifford and Sudbury and by Holley and Liggett in the 1970s, people do not weigh arguments; each just copies a random neighbour from time to time. That bare imitation still produces regions of agreement that grow and merge until everyone agrees. It is the same mathematics as neutral genetic drift, where a gene spreads by chance alone, and as two species competing for territory. Add a handful of zealots who never change their minds, and they decide the outcome: a committed minority of a few percent eventually wins over the whole population.",
+    demo: voterDemo,
+  },
 ];
 
 const MORE: App[] = [
@@ -217,7 +236,7 @@ export function createAppsView(root: HTMLElement) {
     h(
       'div.apps',
       {},
-      h('header.math-hero', {}, h('h1', {}, 'Where cellular automata are used'), h('p', {}, 'Life itself is a toy, but its core idea (many simple cells, local rules, global behaviour) models a remarkable range of real systems. The first twenty-four are running live in your browser, and each one opens up to show its rule, why that rule adds up to what you see, and an experiment to try. Every demo is a short, readable file: the models are in src/engine/models and src/ui/demos.ts.')),
+      h('header.math-hero', {}, h('h1', {}, 'Where cellular automata are used'), h('p', {}, 'Life itself is a toy, but its core idea (many simple cells, local rules, global behaviour) models a remarkable range of real systems. The first twenty-seven are running live in your browser, and each one opens up to show its rule, why that rule adds up to what you see, and an experiment to try. Every demo is a short, readable file: the models are in src/engine/models and src/ui/demos.ts.')),
       h('div.app-grid.live-grid', {}, ...cards),
       h('h2.more-title', {}, 'More applications'),
       h('div.app-grid', {}, ...more),

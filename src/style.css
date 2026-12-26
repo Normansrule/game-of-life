@@ -1213,3 +1213,9 @@ canvas.burst { position: fixed; inset: 0; width: 100vw; height: 100vh; max-width
 .intuition p { margin: 0; font-family: var(--text); line-height: 1.55; }
 .why dt, .why dd { text-align: left; }
 .why dd { font: 400 var(--fs-md) / 1.55 var(--text); font-variant-numeric: normal; }
+
+/* Two demo canvases side by side (Toom's rule against the symmetric vote). */
+.twin { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.twin figure { margin: 0; min-width: 0; }
+.twin .demo-canvas { width: 100%; }
+.twin figcaption { font: 550 var(--fs-sm) / 1.4 var(--ui); color: var(--ink-2); margin-top: 6px; }
