@@ -1,5 +1,13 @@
 # Changelog
 
+## 10.5.0
+
+- **Three new applications about agreement**, each a live demo backed by a tested model, with the rule, the reasoning and an experiment in its **Why it works** panel:
+  - **Fireflies that flash together.** Pulse-coupled oscillators after Mirollo and Strogatz: a flash tops up the neighbours' charge, and because charge levels off as it fills, nearly ready fireflies get dragged into the same flash. A 72 × 72 swarm glows on a night ground, a chart follows how much in step it is, and a slider shows the threshold below which groups never take over.
+  - **Reliable memory from unreliable parts (Toom's rule).** Two grids side by side store the same bit under the same noise, which only ever turns 1s into 0s. Toom's rule (majority of me, north and east) erodes every island of errors from its south-west corner and keeps the bit; the symmetric five-vote majority gets stuck 2 × 2 squares that grow until the bit is lost. A chart compares the two.
+  - **Opinions, imitation and the stubborn few (voter model).** Everyone copies a random neighbour. Regions of agreement grow until one opinion wins by chance; add 1% zealots and their side always wins.
+- Seven tests for the new models (154 in total): fireflies locking into one flash and staying scattered without coupling, Toom keeping its bit where the symmetric vote loses it, every island eroding under Toom while a 2 × 2 square survives the symmetric vote, zealots winning the town, and a Why panel for each new card.
+
 ## 10.4.0
 
 - **Three new applications about order appearing from local rules**, each a live demo backed by a tested model, with the rule, the reasoning and an experiment in its **Why it works** panel:

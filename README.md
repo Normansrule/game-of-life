@@ -21,6 +21,8 @@ In 1970 John Conway and his students worked out the Game of Life by hand, with s
 
 **[Play](#play-learn-it-by-playing)** turns all of that into a game. Nine chapters each teach one idea by making you use it: predict the next generation, repair a still life, race a spaceship against the speed of light, aim gliders so their collision computes something, build a ship out of nothing but gliders. Finishing a chapter unlocks where that idea is used outside the board, from clocks and computer logic to CT scans and epidemics.
 
+New in 10.5: three applications about agreement, [fireflies that flash together, reliable memory from unreliable parts, and the voter model of opinions](#applications), again each with its rule, its reasoning and an experiment.
+
 New in 10.4: three applications about order appearing from local rules, with the same rule, reasoning and experiment on each card: [magnets and phase transitions, why cooperation survives, and lightning-like growth](#applications).
 
 New in 10.3: three more practical applications ([percolation and firebreaks, evacuation, and circuit routing](#applications)), a **Why it works** panel on every application that gives the rule, the reasoning and an experiment to try, and a plain-words introduction to every section of the maths.
@@ -126,7 +128,7 @@ Every view in the app, recorded from the running site.
 - **State-space trees.** Every configuration of a tiny board, and the cycle each one falls into.
 - **Rule atlas, evolution and puzzles.** Eighteen rules run side by side and get classified as they go. A genetic algorithm breeds rules that compute. Ten puzzles, and a new one every day, are checked by the engine.
 - **Duel.** Life for two players, a variant called Immigration. Your black stones play the computer's white over five rounds, at three levels, or a friend on the same device.
-- **Math and applications.** Twenty sections of math with live charts, each opening with the idea in plain words and where it matters, and twenty-four running models of real systems, each with the reasoning behind it.
+- **Math and applications.** Twenty sections of math with live charts, each opening with the idea in plain words and where it matters, and twenty-seven running models of real systems, each with the reasoning behind it.
 - **Stones you can hear.** Turn on sound effects with the speaker in the top bar and every stone you place clicks onto the wood, on the main board, the home page, the puzzles and Duel. A solved puzzle or a won game gets a short chime.
 - **Daylight and Lamplight.** Light and dark colour modes that follow your system, or that you pick with the sun and moon button.
 - **Works everywhere.** The layout works on phones, every control can be reached with the keyboard, and reduced-motion settings are respected.
@@ -165,14 +167,14 @@ flowchart LR
 <!-- progress:start -->
 ![Progress by area](docs/media/progress.svg)
 
-**50 of 55 roadmap items done (91%).** Generated from the checklist below by `npm run progress`.
+**51 of 56 roadmap items done (91%).** Generated from the checklist below by `npm run progress`.
 
 | Area | Progress | Done | Up next |
 | --- | --- | --- | --- |
 | Simulator | ▰▰▰▰▰▰▰▰▰▱ 89% | 8 / 9 | Load patterns straight from LifeWiki |
 | Trees and time | ▰▰▰▰▰▰▰▰▰▰ 100% | 7 / 7 | all done |
 | Math | ▰▰▰▰▰▰▰▰▰▰ 100% | 9 / 9 | all done |
-| Applications | ▰▰▰▰▰▰▰▰▱▱ 83% | 5 / 6 | Neural cellular automata that regrow an image |
+| Applications | ▰▰▰▰▰▰▰▰▰▱ 86% | 6 / 7 | Neural cellular automata that regrow an image |
 | Games and labs | ▰▰▰▰▰▰▰▰▰▰ 100% | 6 / 6 | all done |
 | Apps and publishing | ▰▰▰▰▰▰▰▰▱▱ 83% | 15 / 18 | Intel Mac build; Code-signed installers |
 <!-- progress:end -->
@@ -207,6 +209,7 @@ timeline
   v10.2 : Bring your own patterns: files, paste, LifeWiki, Macrocell
   v10.3 : Practical applications, reasoning and intuition
   v10.4 : Magnets, cooperation and lightning
+  v10.5 : Fireflies, fault-tolerant memory and opinions
 ```
 
 Full details in [CHANGELOG.md](CHANGELOG.md).
@@ -253,6 +256,7 @@ Tick a box here and run `npm run progress` to redraw the bars above. CI fails if
 - [x] Traffic, segregation, chemical waves and Lenia
 - [x] Percolation, evacuation and wavefront routing, and the reasoning behind every demo
 - [x] Magnets (Ising), cooperation (spatial prisoner's dilemma) and diffusion-limited growth
+- [x] Fireflies, Toom's rule and the voter model: how agreement forms and lasts
 - [ ] Neural cellular automata that regrow an image
 
 #### Games and labs
@@ -389,7 +393,14 @@ A long-form page with KaTeX formulas and charts computed live from the same engi
 ![Scrolling the math page: formulas and charts computed live from the engine](docs/media/math.gif)
 
 ### Applications
-Twenty-four live demos, each new one backed by a unit-tested model in `src/engine/models/`. Every card has a **Why it works** panel with three parts: the local rule in a sentence, why that rule adds up to what you see, and one experiment to try with the demo's own controls.
+Twenty-seven live demos, each new one backed by a unit-tested model in `src/engine/models/`. Every card has a **Why it works** panel with three parts: the local rule in a sentence, why that rule adds up to what you see, and one experiment to try with the demo's own controls.
+
+New in 10.5, three applications about agreement:
+- **Fireflies that flash together.** Mirollo and Strogatz's pulse-coupled oscillators: each flash nudges the neighbours' charge, and a swarm of 5,184 fireflies falls into step with no leader. A chart shows how much in step they are, and a slider shows the threshold below which local groups never take over. The same mathematics runs heart pacemaker cells and wireless sensor clocks.
+- **Reliable memory from unreliable parts (Toom's rule).** Two grids store the same bit under the same one-sided noise. Toom's three-vote rule (me, north, east) eats every island of errors from one corner and keeps the bit; the fairer-looking five-vote rule gets stuck squares of errors that grow until the bit is lost.
+- **Opinions, imitation and the stubborn few (voter model).** People copy a random neighbour. Without zealots, who wins is chance; with 1% blue zealots, blue always wins in the end.
+
+![Toom's rule keeps the stored bit while the symmetric vote loses it to growing squares of errors](docs/screenshots/apps-toom.png)
 
 New in 10.4, three applications about how order appears:
 - **Magnets and phase transitions (Ising).** Spins that prefer to agree with their neighbours, shaken by heat. Slide the temperature past Onsager's exact critical point, 2 / ln(1 + √2) ≈ 2.27, and the magnet falls apart; a chart measured live in the browser shows the magnetisation collapsing there. The same mathematics describes boiling, alloys and opinion forming.
@@ -593,7 +604,8 @@ src/
     arcade.ts      the arcade: seeded questions answered by the engine, scoring and streaks
     badges.ts      badges worked out from the game's scores and the arcade's records
     models/        sandpile, FHP gas, Wa-Tor, excitable medium, snowflakes, Lenia, Schelling, hodgepodge, traffic,
-                   percolation, evacuation, wavefront routing, Ising, prisoner's dilemma, DLA
+                   percolation, evacuation, wavefront routing, Ising, prisoner's dilemma, DLA,
+                   fireflies, Toom's rule, voter model
   render/
     renderer.ts    the Go board shader (WebGL2) and its Canvas 2D fallback
     palettes.ts    stone colourings: turns, age, slate
