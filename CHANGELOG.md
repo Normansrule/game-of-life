@@ -1,5 +1,17 @@
 # Changelog
 
+## 10.6.0
+
+- **Fire planner**, a new view (`#fire`, in the top bar and in Go to anything): a real use of cellular automata built out as a tool. It runs the wildfire model of Alexandridis et al. (2008), fitted to the 1990 Spetses fire, with its published constants for vegetation, density, wind and slope.
+  - Paint grass, shrub, forest or bare ground with a brush, cut firebreaks (kept as their own layer so they can be compared on and off), and mark fire starts and numbered homes. Works with a mouse, a finger, or the keyboard (arrow keys move a cursor, Space applies the tool).
+  - Generate a landscape with hills, a lake, a road and a village, set the hill height and cell size, or open a greyscale heightmap image; fuel is guessed from height and can be painted over.
+  - Watch one fire spread, or run 100 for a **risk map**: every square coloured by the share of fires that reached it, with each home's chance and median arrival step. Fires start at your marks or anywhere at random.
+  - **Do my firebreaks help?** runs the same 100 fires, with the same random numbers, with and without your breaks, and reports the hectares saved and each home's risk both ways.
+  - Save and open scenarios as JSON, save the map as PNG, and the current scenario is kept between visits.
+  - A **How the model works** panel with the rule, the reasoning, experiments and the model's limits.
+- The forest-fire application links to the planner.
+- Ten tests for the fire model (164 in total): the published factors, even spread in calm flat country, faster spread downwind and uphill, firebreaks that stop fire only when switched on, diagonal one-cell breaks leaking at the corners, a home behind a break never being reached, terrain and heightmaps, and scenario files that round-trip and reject damage.
+
 ## 10.5.0
 
 - **Three new applications about agreement**, each a live demo backed by a tested model, with the rule, the reasoning and an experiment in its **Why it works** panel:

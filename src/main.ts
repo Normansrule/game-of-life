@@ -14,6 +14,7 @@ import { createAncestorsView } from './ui/ancestorsView';
 import { createGuideView } from './ui/guideView';
 import { createGameView } from './ui/gameView';
 import { createSynthView } from './ui/synthView';
+import { createFireView } from './ui/fireView';
 import { on } from './ui/bus';
 import { setupGetApp } from './ui/getApp';
 import { h } from './ui/dom';
@@ -47,6 +48,7 @@ const routes: Record<string, (root: HTMLElement) => View> = {
   duel: createDuelView,
   math: createMathView,
   apps: createAppsView,
+  fire: createFireView,
 };
 
 const app = document.getElementById('app')!;

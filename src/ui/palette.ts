@@ -33,6 +33,7 @@ export const VIEWS: ViewMeta[] = [
   { route: 'atlas', name: 'Rule atlas', blurb: 'All the other rules, and the edge of chaos.', group: 'Science', pattern: 'diehard', words: 'rules wolfram classes lambda' },
   { route: 'evolve', name: 'Evolution', blurb: 'Evolve a rule that can compute.', group: 'Science', pattern: 'piheptomino', words: 'genetic algorithm density' },
   { route: 'math', name: 'Math', blurb: 'Twenty sections, with live charts.', group: 'Science', pattern: 'beacon', words: 'mathematics theory proofs' },
+  { route: 'fire', name: 'Fire planner', blurb: 'Plan firebreaks on real terrain with a published wildfire model.', group: 'Science', pattern: 'ship', words: 'wildfire forest fire firebreak risk map terrain wind slope evacuation' },
   { route: 'apps', name: 'Applications', blurb: 'Traffic, forests, crystals and more, running live.', group: 'Science', pattern: 'ship', words: 'real world uses models' },
   { route: 'home', name: 'Home', blurb: 'The story of Life on a Go board.', group: 'Science', pattern: 'tub', words: 'start intro story' },
 ];
