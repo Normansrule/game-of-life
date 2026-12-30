@@ -34,6 +34,7 @@ export const VIEWS: ViewMeta[] = [
   { route: 'evolve', name: 'Evolution', blurb: 'Evolve a rule that can compute.', group: 'Science', pattern: 'piheptomino', words: 'genetic algorithm density' },
   { route: 'math', name: 'Math', blurb: 'Twenty sections, with live charts.', group: 'Science', pattern: 'beacon', words: 'mathematics theory proofs' },
   { route: 'fire', name: 'Fire planner', blurb: 'Plan firebreaks on real terrain with a published wildfire model.', group: 'Science', pattern: 'ship', words: 'wildfire forest fire firebreak risk map terrain wind slope evacuation' },
+  { route: 'outbreak', name: 'Outbreak planner', blurb: 'Plan a vaccine campaign against a spreading disease.', group: 'Science', pattern: 'ship', words: 'epidemic disease vaccine vaccination ring smallpox herd immunity R0 isolation pandemic sir' },
   { route: 'apps', name: 'Applications', blurb: 'Traffic, forests, crystals and more, running live.', group: 'Science', pattern: 'ship', words: 'real world uses models' },
   { route: 'home', name: 'Home', blurb: 'The story of Life on a Go board.', group: 'Science', pattern: 'tub', words: 'start intro story' },
 ];

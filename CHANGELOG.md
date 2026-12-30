@@ -1,5 +1,16 @@
 # Changelog
 
+## 10.7.0
+
+- **Outbreak planner**, a new view (`#outbreak`, in the top bar and in Go to anything): a spatial epidemic on a map of towns, and a limited supply of vaccine.
+  - Set R0, the infectious days and the share of contacts made far away; the planner shows the contacts a case really has on this map, the daily chance of passing it on and the herd immunity threshold.
+  - Responses: do nothing, vaccinate at random first, vaccinate a ring around each case once found (radius and days to find a case), or vaccinate the people you paint. Isolating found cases can be added to any.
+  - Watch one outbreak with a live epidemic curve, or **Compare responses**: 100 outbreaks each with the same random numbers, reporting doses used, average ill, chance of a big outbreak, cases saved per dose and the average curve of each response.
+  - Paint people, empty land and first cases with mouse, finger or keyboard; save and open scenarios as JSON, save the map as PNG; the scenario is kept between visits.
+  - A **How the model works** panel with the rule, the reasoning, experiments and limits.
+- The epidemics application links to the planner; application cards can now link to any planner.
+- Nine tests for the outbreak model (173 in total): R0 calibration and the herd threshold, outbreaks dying out below R0 = 1, a vaccinated wall that stops local spread but not travel, exact repeats with the same seed, random vaccination past the threshold, ring vaccination within its dose budget, isolation, generated towns, and scenario files.
+
 ## 10.6.0
 
 - **Fire planner**, a new view (`#fire`, in the top bar and in Go to anything): a real use of cellular automata built out as a tool. It runs the wildfire model of Alexandridis et al. (2008), fitted to the 1990 Spetses fire, with its published constants for vegetation, density, wind and slope.
