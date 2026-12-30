@@ -23,6 +23,7 @@ interface App {
   field: string;
   body: string;
   link?: string;
+  linkText?: string;
   demo?: () => Demo;
 }
 
@@ -39,12 +40,15 @@ const LIVE: App[] = [
     body: 'The Drossel–Schwabl model: trees grow with probability p, lightning strikes with probability f, fire spreads to neighbours. The forest tunes itself to a critical state where fire sizes follow a power law, the same statistics seen in real wildfires, earthquakes and avalanches.',
     demo: forestFireDemo,
     link: '#fire',
+    linkText: 'Plan with it on your own landscape in the Fire planner →',
   },
   {
     title: 'Epidemics on a grid',
     field: 'Epidemiology',
     body: 'An SIRS (susceptible, infected, recovered, susceptible again) automaton: susceptible cells catch the infection from infected neighbours with probability β per contact, recover, stay immune for a while, then become susceptible again. Spatial structure creates travelling waves and spirals that well-mixed (differential equation) models miss.',
     demo: epidemicDemo,
+    link: '#outbreak',
+    linkText: 'Plan a vaccine campaign in the Outbreak planner →',
   },
   {
     title: 'Traffic jams (Rule 184)',
@@ -228,7 +232,7 @@ export function createAppsView(root: HTMLElement) {
   };
   const cards = LIVE.map((app) => {
     const holder = h('div.demo-holder');
-    const card = h('article.app-card.live', {}, h('div.app-text', {}, h('h2', {}, app.title), h('p.field', {}, app.field), h('p', {}, app.body), app.link ? h('p.app-link', {}, h('a', { href: app.link }, 'Plan with it on your own landscape in the Fire planner →')) : null, whyBlock(app.title)), holder);
+    const card = h('article.app-card.live', {}, h('div.app-text', {}, h('h2', {}, app.title), h('p.field', {}, app.field), h('p', {}, app.body), app.link ? h('p.app-link', {}, h('a', { href: app.link }, app.linkText ?? 'Open the planner →')) : null, whyBlock(app.title)), holder);
     demos.push({ demo: null, card, visible: false, started: false, make: app.demo! });
     return card;
   });

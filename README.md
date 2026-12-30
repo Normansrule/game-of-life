@@ -21,6 +21,8 @@ In 1970 John Conway and his students worked out the Game of Life by hand, with s
 
 **[Play](#play-learn-it-by-playing)** turns all of that into a game. Nine chapters each teach one idea by making you use it: predict the next generation, repair a still life, race a spaceship against the speed of light, aim gliders so their collision computes something, build a ship out of nothing but gliders. Finishing a chapter unlocks where that idea is used outside the board, from clocks and computer logic to CT scans and epidemics.
 
+New in 10.7: the **[Outbreak planner](#outbreak-planner)**, a second real tool. A disease spreads across a map of towns, and you have a limited supply of vaccine: spend it at random up front, vaccinate a ring around each case once it is found (the strategy that ended smallpox), or choose who gets it yourself. Set R0, how long people stay infectious and how much they travel, isolate cases or not, and compare every response over a hundred outbreaks.
+
 New in 10.6: the **[Fire planner](#fire-planner)**, a real use of cellular automata you can work with. It runs the published wildfire model of Alexandridis and colleagues (fitted to the 1990 Spetses fire) on a landscape you shape: paint fuel, cut firebreaks, mark homes, set the wind, open your own heightmap, then run a hundred fires to get a risk map and each home's chance of being reached, with and without your firebreaks.
 
 New in 10.5: three applications about agreement, [fireflies that flash together, reliable memory from unreliable parts, and the voter model of opinions](#applications), again each with its rule, its reasoning and an experiment.
@@ -169,14 +171,14 @@ flowchart LR
 <!-- progress:start -->
 ![Progress by area](docs/media/progress.svg)
 
-**52 of 57 roadmap items done (91%).** Generated from the checklist below by `npm run progress`.
+**53 of 58 roadmap items done (91%).** Generated from the checklist below by `npm run progress`.
 
 | Area | Progress | Done | Up next |
 | --- | --- | --- | --- |
 | Simulator | ▰▰▰▰▰▰▰▰▰▱ 89% | 8 / 9 | Load patterns straight from LifeWiki |
 | Trees and time | ▰▰▰▰▰▰▰▰▰▰ 100% | 7 / 7 | all done |
 | Math | ▰▰▰▰▰▰▰▰▰▰ 100% | 9 / 9 | all done |
-| Applications | ▰▰▰▰▰▰▰▰▰▱ 88% | 7 / 8 | Neural cellular automata that regrow an image |
+| Applications | ▰▰▰▰▰▰▰▰▰▱ 89% | 8 / 9 | Neural cellular automata that regrow an image |
 | Games and labs | ▰▰▰▰▰▰▰▰▰▰ 100% | 6 / 6 | all done |
 | Apps and publishing | ▰▰▰▰▰▰▰▰▱▱ 83% | 15 / 18 | Intel Mac build; Code-signed installers |
 <!-- progress:end -->
@@ -213,6 +215,7 @@ timeline
   v10.4 : Magnets, cooperation and lightning
   v10.5 : Fireflies, fault-tolerant memory and opinions
   v10.6 : Fire planner: wildfire risk on real terrain
+  v10.7 : Outbreak planner: vaccine strategies against an epidemic
 ```
 
 Full details in [CHANGELOG.md](CHANGELOG.md).
@@ -261,6 +264,7 @@ Tick a box here and run `npm run progress` to redraw the bars above. CI fails if
 - [x] Magnets (Ising), cooperation (spatial prisoner's dilemma) and diffusion-limited growth
 - [x] Fireflies, Toom's rule and the voter model: how agreement forms and lasts
 - [x] Fire planner: a published wildfire model with terrain, wind, firebreaks and risk maps
+- [x] Outbreak planner: random, ring and hand-picked vaccination compared over many outbreaks
 - [ ] Neural cellular automata that regrow an image
 
 #### Games and labs
@@ -408,6 +412,18 @@ A working tool built on a cellular automaton that is used for real wildfire pred
 A **How the model works** panel gives the rule with its published constants, why wind and slope stretch the fire, experiments to try, and the model's limits: arrival is counted in steps, the constants come from one Mediterranean island, and it is for learning and rough comparison, not for decisions about real fires.
 
 ![The Fire planner: a firebreak west of the village cuts the average burned area from 459 ha to 103 ha](docs/screenshots/fire-planner.png)
+
+### Outbreak planner
+A spatial epidemic on a map of towns, and what to do with a limited supply of vaccine. Each square is empty or one person. Every day each infectious person meets the eight people around them, or with a small chance someone anywhere on the map (travel), and passes the disease on with a chance set so that one case among people with no immunity infects R0 others.
+
+- **The disease.** Set R0, the days a case stays infectious and the share of contacts made far away. The planner shows how many people a case actually meets on this map, the daily chance of passing it on, and the herd immunity threshold 1 − 1/R0.
+- **The response.** Vaccinate a random share of people before anything happens, vaccinate a ring of a chosen radius around each case once it is found after a chosen delay, or paint the people you want vaccinated. Isolating found cases can be added to any of them.
+- **Compare responses** runs 100 outbreaks for each response with the same first cases and random numbers, and reports the doses used, the average number ill, the chance of a big outbreak, the cases saved per dose, and the average epidemic curve of each.
+- Paint people and empty land, mark the first cases, save and open scenarios as JSON and the map as PNG; your work is kept between visits.
+
+The **How the model works** panel explains why a grid epidemic advances as a front that a ring can fence, why travel breaks the fence, why a ring that finds cases after they recover never fires, and the model's limits.
+
+![The Outbreak planner: an outbreak spreading from the largest town, and the comparison of doing nothing, random vaccination and ring vaccination](docs/screenshots/outbreak-planner.png)
 
 ### Applications
 Twenty-seven live demos, each new one backed by a unit-tested model in `src/engine/models/`. Every card has a **Why it works** panel with three parts: the local rule in a sentence, why that rule adds up to what you see, and one experiment to try with the demo's own controls.
@@ -618,6 +634,7 @@ src/
     predecessors.ts  backtracking parent search and the 3×3 preimage census
     synthesis.ts   glider synthesis: aiming gliders, every two-glider crash, and the recipe book
     wildfire.ts    the Alexandridis wildfire model, risk maps, terrain and scenario files
+    outbreak.ts    spatial SIR epidemic, random/ring/hand-picked vaccination, isolation, scenario files
     game.ts        the game: chapters, levels and the checks that judge every answer
     arcade.ts      the arcade: seeded questions answered by the engine, scoring and streaks
     badges.ts      badges worked out from the game's scores and the arcade's records
@@ -637,6 +654,7 @@ src/
     gameView.ts    Play: the chapter path, the idea, the levels and the unlocked applications
     synthView.ts   Synthesis: the recipe book, the lab and the crash chart
     fireView.ts    Fire planner: paint the land, run fires, risk maps and firebreak comparisons
+    outbreakView.ts  Outbreak planner: the map, the disease, vaccination responses and their comparison
     gameBoard.ts   the game's Go board: stones, target rings, start and flag zones, and the run loop
     arcadeView.ts  the arcade: the clock, the questions, the streak and the end screen
     celebrate.ts   the burst of tumbling stones, the win card and badge toasts
