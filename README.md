@@ -21,6 +21,8 @@ In 1970 John Conway and his students worked out the Game of Life by hand, with s
 
 **[Play](#play-learn-it-by-playing)** turns all of that into a game. Nine chapters each teach one idea by making you use it: predict the next generation, repair a still life, race a spaceship against the speed of light, aim gliders so their collision computes something, build a ship out of nothing but gliders. Finishing a chapter unlocks where that idea is used outside the board, from clocks and computer logic to CT scans and epidemics.
 
+New in 10.6: the **[Fire planner](#fire-planner)**, a real use of cellular automata you can work with. It runs the published wildfire model of Alexandridis and colleagues (fitted to the 1990 Spetses fire) on a landscape you shape: paint fuel, cut firebreaks, mark homes, set the wind, open your own heightmap, then run a hundred fires to get a risk map and each home's chance of being reached, with and without your firebreaks.
+
 New in 10.5: three applications about agreement, [fireflies that flash together, reliable memory from unreliable parts, and the voter model of opinions](#applications), again each with its rule, its reasoning and an experiment.
 
 New in 10.4: three applications about order appearing from local rules, with the same rule, reasoning and experiment on each card: [magnets and phase transitions, why cooperation survives, and lightning-like growth](#applications).
@@ -167,14 +169,14 @@ flowchart LR
 <!-- progress:start -->
 ![Progress by area](docs/media/progress.svg)
 
-**51 of 56 roadmap items done (91%).** Generated from the checklist below by `npm run progress`.
+**52 of 57 roadmap items done (91%).** Generated from the checklist below by `npm run progress`.
 
 | Area | Progress | Done | Up next |
 | --- | --- | --- | --- |
 | Simulator | ▰▰▰▰▰▰▰▰▰▱ 89% | 8 / 9 | Load patterns straight from LifeWiki |
 | Trees and time | ▰▰▰▰▰▰▰▰▰▰ 100% | 7 / 7 | all done |
 | Math | ▰▰▰▰▰▰▰▰▰▰ 100% | 9 / 9 | all done |
-| Applications | ▰▰▰▰▰▰▰▰▰▱ 86% | 6 / 7 | Neural cellular automata that regrow an image |
+| Applications | ▰▰▰▰▰▰▰▰▰▱ 88% | 7 / 8 | Neural cellular automata that regrow an image |
 | Games and labs | ▰▰▰▰▰▰▰▰▰▰ 100% | 6 / 6 | all done |
 | Apps and publishing | ▰▰▰▰▰▰▰▰▱▱ 83% | 15 / 18 | Intel Mac build; Code-signed installers |
 <!-- progress:end -->
@@ -210,6 +212,7 @@ timeline
   v10.3 : Practical applications, reasoning and intuition
   v10.4 : Magnets, cooperation and lightning
   v10.5 : Fireflies, fault-tolerant memory and opinions
+  v10.6 : Fire planner: wildfire risk on real terrain
 ```
 
 Full details in [CHANGELOG.md](CHANGELOG.md).
@@ -257,6 +260,7 @@ Tick a box here and run `npm run progress` to redraw the bars above. CI fails if
 - [x] Percolation, evacuation and wavefront routing, and the reasoning behind every demo
 - [x] Magnets (Ising), cooperation (spatial prisoner's dilemma) and diffusion-limited growth
 - [x] Fireflies, Toom's rule and the voter model: how agreement forms and lasts
+- [x] Fire planner: a published wildfire model with terrain, wind, firebreaks and risk maps
 - [ ] Neural cellular automata that regrow an image
 
 #### Games and labs
@@ -391,6 +395,19 @@ Every section opens with two short panels: **In plain words**, the idea without 
 A long-form page with KaTeX formulas and charts computed live from the same engine: the rule as a formula, convolution, counting rules and states, **mean-field theory** with a cobweb diagram checked against real soups, **block entropy**, **damage spreading**, the **speed of light**, growth rates of guns, **phase space and the Garden of Eden theorem**, a proof that the lineage tree is well defined, the **linear replicator rule over the two-element field 𝔽₂**, Turing universality, Hashlife, a live **census of random soups** with a Zipf rank–frequency fit and Shannon diversity, **self-organised criticality and the sandpile group** (the abelian property, the group order as a determinant and spanning-tree count, the group identity drawn live, and a measured avalanche exponent), **rule space and the edge of chaos** (Langton's λ against live-classified random rules, and a proof that the replicator rule erases every pattern on a 2^k torus), and **evolving computation** (why local majority fails, how GKL works, the GA's fitness function, and the Land–Belew impossibility result, with live accuracy curves), and **every pattern in a 4×4 box**: Burnside's lemma counts the 8548 patterns up to symmetry, and all of them are run to their fate in a background thread, with the share of each outcome, fate by starting size, the lifespan distribution and a gallery of the longest-lived methuselahs, and **running time backwards**: parents as a constraint-satisfaction problem, and all 2^25 5×5 patterns stepped once to show how unevenly the 512 possible 3×3 results are reached (entropy 7.40 of 9 bits), and **building with gliders**: the glider cost of an object, a proof that the two-glider catalogue is complete, which objects cost exactly 2, and why a Garden of Eden can never be built. See [docs/MATH.md](docs/MATH.md).
 
 ![Scrolling the math page: formulas and charts computed live from the engine](docs/media/math.gif)
+
+### Fire planner
+A working tool built on a cellular automaton that is used for real wildfire prediction: the model of Alexandridis, Vakalis, Siettos and Bafas (2008), fitted to the fire that swept Spetses in 1990. Each square of land lights its eight neighbours with a chance set by its vegetation (grass, shrub or pine forest), its density, the wind and the slope.
+
+- **Shape the land.** Paint grass, shrub, forest or bare ground, cut firebreaks, mark where fires might start and the homes to protect. Generate a landscape, set the hill height and the size of a cell, or open your own greyscale heightmap.
+- **Set the weather.** Wind speed and direction, shown on the map.
+- **Run one fire** to watch it spread, or **a risk map** of 100 fires that colours every square by how often it burned and gives each home its chance of being reached and a typical arrival time. Fires can start at your marked points or anywhere at random.
+- **Do my firebreaks help?** runs the same 100 fires with and without your breaks, using the same random numbers, and reports the area saved and each home's risk both ways.
+- Scenarios save to and open from a small JSON file, the map saves as a PNG, and your work is kept between visits.
+
+A **How the model works** panel gives the rule with its published constants, why wind and slope stretch the fire, experiments to try, and the model's limits: arrival is counted in steps, the constants come from one Mediterranean island, and it is for learning and rough comparison, not for decisions about real fires.
+
+![The Fire planner: a firebreak west of the village cuts the average burned area from 459 ha to 103 ha](docs/screenshots/fire-planner.png)
 
 ### Applications
 Twenty-seven live demos, each new one backed by a unit-tested model in `src/engine/models/`. Every card has a **Why it works** panel with three parts: the local rule in a sentence, why that rule adds up to what you see, and one experiment to try with the demo's own controls.
@@ -600,6 +617,7 @@ src/
     immigration.ts two-colour Life for Duel, and the computer player
     predecessors.ts  backtracking parent search and the 3×3 preimage census
     synthesis.ts   glider synthesis: aiming gliders, every two-glider crash, and the recipe book
+    wildfire.ts    the Alexandridis wildfire model, risk maps, terrain and scenario files
     game.ts        the game: chapters, levels and the checks that judge every answer
     arcade.ts      the arcade: seeded questions answered by the engine, scoring and streaks
     badges.ts      badges worked out from the game's scores and the arcade's records
@@ -618,6 +636,7 @@ src/
     duelView.ts    Duel against the computer or a friend
     gameView.ts    Play: the chapter path, the idea, the levels and the unlocked applications
     synthView.ts   Synthesis: the recipe book, the lab and the crash chart
+    fireView.ts    Fire planner: paint the land, run fires, risk maps and firebreak comparisons
     gameBoard.ts   the game's Go board: stones, target rings, start and flag zones, and the run loop
     arcadeView.ts  the arcade: the clock, the questions, the streak and the end screen
     celebrate.ts   the burst of tumbling stones, the win card and badge toasts

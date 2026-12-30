@@ -38,6 +38,7 @@ const LIVE: App[] = [
     field: 'Ecology & physics',
     body: 'The Drossel–Schwabl model: trees grow with probability p, lightning strikes with probability f, fire spreads to neighbours. The forest tunes itself to a critical state where fire sizes follow a power law, the same statistics seen in real wildfires, earthquakes and avalanches.',
     demo: forestFireDemo,
+    link: '#fire',
   },
   {
     title: 'Epidemics on a grid',
@@ -227,7 +228,7 @@ export function createAppsView(root: HTMLElement) {
   };
   const cards = LIVE.map((app) => {
     const holder = h('div.demo-holder');
-    const card = h('article.app-card.live', {}, h('div.app-text', {}, h('h2', {}, app.title), h('p.field', {}, app.field), h('p', {}, app.body), whyBlock(app.title)), holder);
+    const card = h('article.app-card.live', {}, h('div.app-text', {}, h('h2', {}, app.title), h('p.field', {}, app.field), h('p', {}, app.body), app.link ? h('p.app-link', {}, h('a', { href: app.link }, 'Plan with it on your own landscape in the Fire planner →')) : null, whyBlock(app.title)), holder);
     demos.push({ demo: null, card, visible: false, started: false, make: app.demo! });
     return card;
   });

@@ -1219,3 +1219,32 @@ canvas.burst { position: fixed; inset: 0; width: 100vw; height: 100vh; max-width
 .twin figure { margin: 0; min-width: 0; }
 .twin .demo-canvas { width: 100%; }
 .twin figcaption { font: 550 var(--fs-sm) / 1.4 var(--ui); color: var(--ink-2); margin-top: 6px; }
+
+/* Fire planner */
+.fire-layout { display: grid; grid-template-columns: minmax(220px, 260px) minmax(0, 1fr) minmax(240px, 300px); column-gap: var(--sp-2); align-items: start; padding-top: var(--sp-h); }
+@media (max-width: 1150px) { .fire-layout { grid-template-columns: minmax(220px, 260px) minmax(0, 1fr); } .fire-analysis { grid-column: 1 / -1; } }
+@media (max-width: 760px) { .fire-layout { grid-template-columns: minmax(0, 1fr); } .fire-stage { order: -1; } }
+.fire-map { width: 100%; height: auto; display: block; border-radius: var(--radius-sm); touch-action: none; cursor: crosshair; image-rendering: pixelated; }
+.fire-map:focus-visible { outline: 3px solid var(--focus, var(--ink)); outline-offset: 3px; }
+.fire-toolset { justify-content: flex-start; margin-bottom: 10px; }
+.fire-tools h2:not(:first-child), .fire-analysis h2:not(:first-child) { margin-top: var(--sp-1); }
+.fire-tools .slider, .fire-analysis .slider { margin: 8px 0; }
+.fire-keys { display: flex; flex-wrap: wrap; gap: 6px 12px; margin: 8px 0 4px; font: var(--fs-xs) / 1.3 var(--ui); color: var(--ink-2); }
+.fire-key { display: inline-flex; align-items: center; gap: 5px; }
+.fire-key i { width: 12px; height: 12px; border-radius: 3px; display: inline-block; box-shadow: inset 0 0 0 1px rgba(0,0,0,0.15); }
+.fire-buttons { display: flex; flex-wrap: wrap; gap: 8px; margin: 10px 0; }
+.fire-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-bottom: 10px; }
+.fire-spacer { flex: 1; }
+.fire-inline { display: inline-flex; align-items: center; gap: 8px; font: var(--fs-sm) var(--ui); color: var(--ink-2); }
+.fire-status { min-height: 3em; margin-top: 8px; }
+.fire-results p { margin: 6px 0; }
+.fire-table { width: 100%; border-collapse: collapse; font: var(--fs-sm) / 1.4 var(--ui); margin: 8px 0; font-variant-numeric: tabular-nums; }
+.fire-table :is(th, td) { text-align: left; padding: 5px 6px; border-bottom: 1px solid var(--rule); }
+.fire-table thead th { color: var(--muted); font-weight: 600; }
+.app-link { margin: 8px 0 0; font: 600 var(--fs-sm) var(--ui); }
+.fire-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin: 8px 0; font: var(--fs-sm) var(--ui); color: var(--ink-2); }
+.fire-row select { flex: 1; max-width: 190px; }
+.fire-riskkey { display: flex; align-items: center; gap: 6px; margin-top: 8px; font: var(--fs-xs) var(--ui); color: var(--ink-2); }
+.fire-riskkey i { width: 120px; height: 10px; border-radius: 5px; background: linear-gradient(90deg, rgb(255,236,150), rgb(250,170,60), rgb(220,80,40), rgb(140,20,30)); }
+.fire-riskkey[hidden] { display: none; }
+.fire-row > span { white-space: nowrap; }
